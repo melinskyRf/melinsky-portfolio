@@ -6,20 +6,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Mail, Lock, User } from 'lucide-react';
+import { Loader2, Mail, Lock } from 'lucide-react';
 
 const emailSchema = z.string().email('Email inválido');
 const passwordSchema = z.string().min(6, 'Senha deve ter pelo menos 6 caracteres');
 
 const Auth = () => {
-  const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   
-  const { signIn, signUp, user } = useAuth();
+  const { signIn, user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -54,52 +52,27 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      if (isLogin) {
-        const { error } = await signIn(email, password);
-        if (error) {
-          if (error.message.includes('Invalid login credentials')) {
-            toast({
-              title: 'Credenciais inválidas',
-              description: 'Email ou senha incorretos. Verifique e tente novamente.',
-              variant: 'destructive'
-            });
-          } else {
-            toast({
-              title: 'Erro ao entrar',
-              description: error.message,
-              variant: 'destructive'
-            });
-          }
+      const { error } = await signIn(email, password);
+      if (error) {
+        if (error.message.includes('Invalid login credentials')) {
+          toast({
+            title: 'Credenciais inválidas',
+            description: 'Email ou senha incorretos.',
+            variant: 'destructive'
+          });
         } else {
           toast({
-            title: 'Bem-vindo!',
-            description: 'Login realizado com sucesso.'
+            title: 'Erro ao entrar',
+            description: error.message,
+            variant: 'destructive'
           });
-          navigate('/admin');
         }
       } else {
-        const { error } = await signUp(email, password, fullName);
-        if (error) {
-          if (error.message.includes('User already registered')) {
-            toast({
-              title: 'Email já cadastrado',
-              description: 'Este email já está em uso. Tente fazer login.',
-              variant: 'destructive'
-            });
-          } else {
-            toast({
-              title: 'Erro ao cadastrar',
-              description: error.message,
-              variant: 'destructive'
-            });
-          }
-        } else {
-          toast({
-            title: 'Conta criada!',
-            description: 'Você já pode acessar o painel.'
-          });
-          navigate('/admin');
-        }
+        toast({
+          title: 'Bem-vindo!',
+          description: 'Login realizado com sucesso.'
+        });
+        navigate('/admin');
       }
     } finally {
       setLoading(false);
@@ -110,35 +83,14 @@ const Auth = () => {
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">
-            {isLogin ? 'Entrar' : 'Criar Conta'}
-          </CardTitle>
+          <CardTitle className="text-2xl">Área Administrativa</CardTitle>
           <CardDescription>
-            {isLogin 
-              ? 'Acesse o painel administrativo' 
-              : 'Crie sua conta para gerenciar o portfólio'
-            }
+            Acesse o painel de gerenciamento
           </CardDescription>
         </CardHeader>
         
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Nome completo</label>
-                <div className="relative">
-                  <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    type="text"
-                    placeholder="Seu nome"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
-              </div>
-            )}
-            
             <div className="space-y-2">
               <label className="text-sm font-medium">Email</label>
               <div className="relative">
@@ -177,25 +129,9 @@ const Auth = () => {
             
             <Button type="submit" className="w-full" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLogin ? 'Entrar' : 'Criar Conta'}
+              Entrar
             </Button>
           </form>
-          
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                setIsLogin(!isLogin);
-                setErrors({});
-              }}
-              className="text-sm text-primary hover:underline"
-            >
-              {isLogin 
-                ? 'Não tem conta? Cadastre-se' 
-                : 'Já tem conta? Entre aqui'
-              }
-            </button>
-          </div>
         </CardContent>
       </Card>
     </div>
