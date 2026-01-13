@@ -10,11 +10,13 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 
 const AdminSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { signOut, user } = useAuth();
 
   const menuItems = [
     { 
@@ -44,14 +46,17 @@ const AdminSidebar = () => {
     },
   ];
 
-  const handleLogout = () => {
-    localStorage.removeItem('isAuthenticated');
+  const handleLogout = async () => {
+    await signOut();
     toast({
       title: "Logout realizado",
       description: "Você foi desconectado com sucesso.",
     });
-    navigate('/login');
+    navigate('/auth');
   };
+
+  const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Usuário';
+  const userInitials = userName.slice(0, 2).toUpperCase();
 
   const isActive = (path: string) => {
     if (path === '/admin') {
@@ -66,11 +71,11 @@ const AdminSidebar = () => {
       <div className="p-6 border-b border-border">
         <div className="flex items-center space-x-3">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <span className="text-primary-foreground font-bold text-sm">RM</span>
+            <span className="text-primary-foreground font-bold text-sm">{userInitials}</span>
           </div>
           <div>
             <h2 className="font-semibold">Painel Admin</h2>
-            <p className="text-sm text-muted-foreground">Rafael Melinsky</p>
+            <p className="text-sm text-muted-foreground truncate max-w-[150px]">{userName}</p>
           </div>
         </div>
       </div>

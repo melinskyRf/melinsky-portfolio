@@ -1,148 +1,97 @@
 import { useState } from 'react';
-import { Plus, Edit, Trash2, ExternalLink, Github, Upload, Image as ImageIcon } from 'lucide-react';
+import { Plus, Edit, Trash2, ExternalLink, Upload, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
-import project1 from '@/assets/project-1.jpg';
-import project2 from '@/assets/project-2.jpg';
-import project3 from '@/assets/project-3.jpg';
+import { Switch } from '@/components/ui/switch';
+import { useProjects, ProjectFormData } from '@/hooks/useProjects';
+import { Loader2 } from 'lucide-react';
 
 const Projects = () => {
-  const [projects, setProjects] = useState([
-    {
-      id: 1,
-      title: 'Dashboard Analytics',
-      description: 'Dashboard moderno para análise de dados com gráficos interativos e tempo real.',
-      image: project1,
-      technologies: ['React', 'TypeScript', 'Chart.js', 'Tailwind CSS'],
-      liveUrl: 'https://exemplo.com',
-      githubUrl: 'https://github.com/exemplo',
-      status: 'Pronto'
-    },
-    {
-      id: 2,
-      title: 'App Mobile Fitness',
-      description: 'Aplicativo móvel para acompanhamento de exercícios e metas de fitness.',
-      image: project2,
-      technologies: ['React Native', 'Node.js', 'MongoDB', 'Socket.io'],
-      liveUrl: 'https://exemplo.com',
-      githubUrl: 'https://github.com/exemplo',
-      status: 'Em Desenvolvimento'
-    },
-    {
-      id: 3,
-      title: 'E-commerce Platform',
-      description: 'Plataforma completa de e-commerce com pagamentos integrados e painel admin.',
-      image: project3,
-      technologies: ['Next.js', 'Stripe', 'PostgreSQL', 'Prisma'],
-      liveUrl: 'https://exemplo.com',
-      githubUrl: 'https://github.com/exemplo',
-      status: 'Fora do Ar'
-    }
-  ]);
-
+  const { projects, loading, createProject, updateProject, deleteProject } = useProjects();
+  
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingProject, setEditingProject] = useState<any>(null);
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [editingProject, setEditingProject] = useState<string | null>(null);
   const [imagePreview, setImagePreview] = useState<string>('');
-  const [formData, setFormData] = useState({
+  const [saving, setSaving] = useState(false);
+  const [formData, setFormData] = useState<ProjectFormData>({
     title: '',
     description: '',
-    image: '',
+    image_url: '',
+    project_url: '',
     technologies: '',
-    liveUrl: '',
-    githubUrl: '',
-    status: 'Em Desenvolvimento'
+    category: '',
+    featured: false,
+    status: 'draft'
   });
-
-  const { toast } = useToast();
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setImageFile(file);
       const reader = new FileReader();
       reader.onload = () => {
         setImagePreview(reader.result as string);
-        setFormData({ ...formData, image: reader.result as string });
+        setFormData({ ...formData, image_url: reader.result as string });
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
     
-    if (editingProject) {
-      // Editar projeto existente
-      setProjects(projects.map(p => 
-        p.id === editingProject.id 
-          ? { 
-              ...p, 
-              ...formData,
-              technologies: formData.technologies.split(',').map(tech => tech.trim())
-            }
-          : p
-      ));
-      toast({
-        title: "Projeto atualizado!",
-        description: "As alterações foram salvas com sucesso.",
-      });
-    } else {
-      // Criar novo projeto
-      const newProject = {
-        id: Date.now(),
-        ...formData,
-        technologies: formData.technologies.split(',').map(tech => tech.trim()),
-        image: formData.image || project1 // placeholder
-      };
-      setProjects([...projects, newProject]);
-      toast({
-        title: "Projeto criado!",
-        description: "Novo projeto adicionado ao portfólio.",
-      });
+    try {
+      if (editingProject) {
+        await updateProject(editingProject, formData);
+      } else {
+        await createProject(formData);
+      }
+      resetForm();
+    } finally {
+      setSaving(false);
     }
-
-    resetForm();
   };
 
   const resetForm = () => {
     setFormData({
       title: '',
       description: '',
-      image: '',
+      image_url: '',
+      project_url: '',
       technologies: '',
-      liveUrl: '',
-      githubUrl: '',
-      status: 'Em Desenvolvimento'
+      category: '',
+      featured: false,
+      status: 'draft'
     });
     setEditingProject(null);
-    setImageFile(null);
     setImagePreview('');
     setIsDialogOpen(false);
   };
 
   const handleEdit = (project: any) => {
-    setEditingProject(project);
+    setEditingProject(project.id);
     setFormData({
-      ...project,
-      technologies: project.technologies.join(', ')
+      title: project.title,
+      description: project.description || '',
+      image_url: project.image_url || '',
+      project_url: project.project_url || '',
+      technologies: project.technologies?.join(', ') || '',
+      category: project.category || '',
+      featured: project.featured || false,
+      status: project.status || 'draft'
     });
-    setImagePreview(project.image);
+    setImagePreview(project.image_url || '');
     setIsDialogOpen(true);
   };
 
-  const handleDelete = (projectId: number) => {
-    setProjects(projects.filter(p => p.id !== projectId));
-    toast({
-      title: "Projeto removido",
-      description: "O projeto foi removido do portfólio.",
-      variant: "destructive"
-    });
+  const handleDelete = async (projectId: string) => {
+    if (confirm('Tem certeza que deseja excluir este projeto?')) {
+      await deleteProject(projectId);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -152,20 +101,28 @@ const Projects = () => {
     });
   };
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string | null) => {
     switch (status) {
-      case 'Pronto':
+      case 'published':
         return 'bg-green-500/10 text-green-500 border-green-500/20';
-      case 'Em Desenvolvimento':
+      case 'draft':
         return 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20';
-      case 'Fora do Ar':
-        return 'bg-red-500/10 text-red-500 border-red-500/20';
-      case 'Pausado':
-        return 'bg-gray-500/10 text-gray-500 border-gray-500/20';
       default:
-        return 'bg-blue-500/10 text-blue-500 border-blue-500/20';
+        return 'bg-gray-500/10 text-gray-500 border-gray-500/20';
     }
   };
+
+  const getStatusLabel = (status: string | null) => {
+    return status === 'published' ? 'Publicado' : 'Rascunho';
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -180,13 +137,13 @@ const Projects = () => {
         
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button onClick={() => setEditingProject(null)}>
+            <Button onClick={() => { resetForm(); setIsDialogOpen(true); }}>
               <Plus className="mr-2 h-4 w-4" />
               Novo Projeto
             </Button>
           </DialogTrigger>
           
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
                 {editingProject ? 'Editar Projeto' : 'Novo Projeto'}
@@ -202,7 +159,7 @@ const Projects = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium">Título</label>
+                  <label className="text-sm font-medium">Título *</label>
                   <Input
                     name="title"
                     value={formData.title}
@@ -213,23 +170,19 @@ const Projects = () => {
                 </div>
                 
                 <div>
-                  <label className="text-sm font-medium">Status</label>
-                  <select
-                    name="status"
-                    value={formData.status}
+                  <label className="text-sm font-medium">Categoria</label>
+                  <Input
+                    name="category"
+                    value={formData.category}
                     onChange={handleInputChange}
-                    className="mt-1 w-full px-3 py-2 bg-background border border-border rounded-md"
-                  >
-                    <option value="Em Desenvolvimento">Em Desenvolvimento</option>
-                    <option value="Pronto">Pronto</option>
-                    <option value="Fora do Ar">Fora do Ar</option>
-                    <option value="Pausado">Pausado</option>
-                  </select>
+                    placeholder="Web, Mobile, API..."
+                    className="mt-1"
+                  />
                 </div>
               </div>
 
               <div>
-                <label className="text-sm font-medium">Descrição</label>
+                <label className="text-sm font-medium">Descrição *</label>
                 <Textarea
                   name="description"
                   value={formData.description}
@@ -248,32 +201,18 @@ const Projects = () => {
                   onChange={handleInputChange}
                   placeholder="React, TypeScript, Node.js"
                   className="mt-1"
-                  required
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium">URL do Projeto</label>
-                  <Input
-                    name="liveUrl"
-                    value={formData.liveUrl}
-                    onChange={handleInputChange}
-                    placeholder="https://exemplo.com"
-                    className="mt-1"
-                  />
-                </div>
-                
-                <div>
-                  <label className="text-sm font-medium">URL do GitHub</label>
-                  <Input
-                    name="githubUrl"
-                    value={formData.githubUrl}
-                    onChange={handleInputChange}
-                    placeholder="https://github.com/usuario/projeto"
-                    className="mt-1"
-                  />
-                </div>
+              <div>
+                <label className="text-sm font-medium">URL do Projeto</label>
+                <Input
+                  name="project_url"
+                  value={formData.project_url}
+                  onChange={handleInputChange}
+                  placeholder="https://exemplo.com"
+                  className="mt-1"
+                />
               </div>
 
               <div>
@@ -311,8 +250,8 @@ const Projects = () => {
                   <div className="text-sm text-muted-foreground">
                     <p>Ou insira uma URL da imagem:</p>
                     <Input
-                      name="image"
-                      value={formData.image}
+                      name="image_url"
+                      value={formData.image_url}
                       onChange={handleInputChange}
                       placeholder="https://exemplo.com/imagem.jpg"
                       className="mt-1"
@@ -321,11 +260,42 @@ const Projects = () => {
                 </div>
               </div>
 
+              <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      checked={formData.featured}
+                      onCheckedChange={(checked) => setFormData({ ...formData, featured: checked })}
+                    />
+                    <label className="text-sm font-medium">Destaque</label>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      checked={formData.status === 'published'}
+                      onCheckedChange={(checked) => setFormData({ ...formData, status: checked ? 'published' : 'draft' })}
+                    />
+                    <label className="text-sm font-medium">
+                      {formData.status === 'published' ? (
+                        <span className="flex items-center gap-1">
+                          <Eye className="h-4 w-4" /> Publicado
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1">
+                          <EyeOff className="h-4 w-4" /> Rascunho
+                        </span>
+                      )}
+                    </label>
+                  </div>
+                </div>
+              </div>
+
               <div className="flex justify-end space-x-2 pt-4">
                 <Button type="button" variant="outline" onClick={resetForm}>
                   Cancelar
                 </Button>
-                <Button type="submit">
+                <Button type="submit" disabled={saving}>
+                  {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {editingProject ? 'Atualizar' : 'Criar'} Projeto
                 </Button>
               </div>
@@ -337,23 +307,34 @@ const Projects = () => {
       {/* Projects Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {projects.map((project) => (
-          <Card key={project.id} className="portfolio-card group">
+          <Card key={project.id} className="group">
             <div className="relative overflow-hidden rounded-t-lg">
-              <img 
-                src={project.image} 
-                alt={project.title}
-                className="w-full h-48 object-cover"
-              />
-              <div className="absolute top-2 right-2">
+              {project.image_url ? (
+                <img 
+                  src={project.image_url} 
+                  alt={project.title}
+                  className="w-full h-48 object-cover"
+                />
+              ) : (
+                <div className="w-full h-48 bg-muted flex items-center justify-center">
+                  <span className="text-muted-foreground">Sem imagem</span>
+                </div>
+              )}
+              <div className="absolute top-2 right-2 flex gap-2">
                 <Badge className={getStatusColor(project.status)}>
-                  {project.status}
+                  {getStatusLabel(project.status)}
                 </Badge>
+                {project.featured && (
+                  <Badge className="bg-primary/10 text-primary border-primary/20">
+                    Destaque
+                  </Badge>
+                )}
               </div>
             </div>
 
             <CardHeader>
               <CardTitle className="text-lg">{project.title}</CardTitle>
-              <CardDescription className="text-sm">
+              <CardDescription className="text-sm line-clamp-2">
                 {project.description}
               </CardDescription>
             </CardHeader>
@@ -361,29 +342,23 @@ const Projects = () => {
             <CardContent>
               <div className="space-y-4">
                 {/* Technologies */}
-                <div className="flex flex-wrap gap-1">
-                  {project.technologies.map((tech) => (
-                    <Badge key={tech} variant="outline" className="text-xs">
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
+                {project.technologies && project.technologies.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {project.technologies.map((tech) => (
+                      <Badge key={tech} variant="outline" className="text-xs">
+                        {tech}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
 
                 {/* Links */}
                 <div className="flex space-x-2">
-                  {project.liveUrl && (
+                  {project.project_url && (
                     <Button size="sm" variant="outline" asChild>
-                      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                      <a href={project.project_url} target="_blank" rel="noopener noreferrer">
                         <ExternalLink className="h-3 w-3 mr-1" />
-                        Demo
-                      </a>
-                    </Button>
-                  )}
-                  {project.githubUrl && (
-                    <Button size="sm" variant="outline" asChild>
-                      <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                        <Github className="h-3 w-3 mr-1" />
-                        Código
+                        Ver Projeto
                       </a>
                     </Button>
                   )}
@@ -417,7 +392,7 @@ const Projects = () => {
       </div>
 
       {projects.length === 0 && (
-        <Card className="portfolio-card">
+        <Card>
           <CardContent className="flex flex-col items-center justify-center py-16">
             <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
               <Plus className="h-8 w-8 text-muted-foreground" />
