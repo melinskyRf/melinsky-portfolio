@@ -2,43 +2,79 @@ import { BarChart3, Users, Mail, Eye, Check, X, Clock, MessageSquare } from 'luc
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useMessages } from '@/contexts/MessagesContext';
 import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
 const Dashboard = () => {
-  const { messages, updateMessageStatus, getUnreadCount } = useMessages();
+  const { messages, updateMessageStatus, getUnreadCount, loading: messagesLoading } = useMessages();
   const navigate = useNavigate();
-  
+  const [projectsCount, setProjectsCount] = useState<number | null>(null);
+  const [totalMessages, setTotalMessages] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        // Fetch projects count
+        const { count: projCount } = await supabase
+          .from('projects')
+          .select('*', { count: 'exact', head: true });
+        
+        setProjectsCount(projCount ?? 0);
+        
+        // Total messages count
+        const { count: msgCount } = await supabase
+          .from('contact_messages')
+          .select('*', { count: 'exact', head: true });
+        
+        setTotalMessages(msgCount ?? 0);
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchStats();
+  }, []);
+
   const unreadCount = getUnreadCount();
   
   const stats = [
     {
       title: 'Visualizações',
-      value: '2,847',
-      description: 'Este mês',
+      value: '—',
+      description: 'Em breve',
       icon: Eye,
-      color: 'text-blue-500'
+      color: 'text-blue-500',
+      loading: false
     },
     {
       title: 'Projetos',
-      value: '12',
+      value: projectsCount?.toString() ?? '0',
       description: 'Total de projetos',
       icon: BarChart3,
-      color: 'text-green-500'
+      color: 'text-green-500',
+      loading: loading
     },
     {
       title: 'Mensagens',
       value: unreadCount.toString(),
-      description: 'Não lidas',
+      description: `${totalMessages ?? 0} total`,
       icon: Mail,
-      color: 'text-orange-500'
+      color: 'text-orange-500',
+      loading: messagesLoading
     },
     {
       title: 'Visitantes',
-      value: '892',
-      description: 'Últimos 30 dias',
+      value: '—',
+      description: 'Em breve',
       icon: Users,
-      color: 'text-purple-500'
+      color: 'text-purple-500',
+      loading: false
     }
   ];
 
@@ -91,7 +127,11 @@ const Dashboard = () => {
               <stat.icon className={`h-4 w-4 ${stat.color}`} />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
+              {stat.loading ? (
+                <Skeleton className="h-8 w-16 mb-1" />
+              ) : (
+                <div className="text-2xl font-bold">{stat.value}</div>
+              )}
               <p className="text-xs text-muted-foreground mt-1">
                 {stat.description}
               </p>
