@@ -52,7 +52,7 @@ const Messages = () => {
     setIsDialogOpen(false);
   };
 
-  const handleDelete = (messageId: number) => {
+  const handleDelete = (messageId: string) => {
     deleteMessage(messageId);
     toast({
       title: "Mensagem excluída",

@@ -1,41 +1,96 @@
-import { useState } from 'react';
-import { Camera, Save, Upload } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Camera, Save, Upload, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 import profileAvatar from '@/assets/profile-avatar.jpg';
 
 const Profile = () => {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
   const [profileData, setProfileData] = useState({
-    name: 'Rafael Melinsky',
-    profession: 'Desenvolvedor Full Stack',
-    email: 'rafael@exemplo.com',
-    phone: '+55 (11) 99999-9999',
-    location: 'São Paulo, SP',
-    bio: 'Desenvolvedor full stack com mais de 3 anos de experiência criando aplicações web e mobile modernas. Tenho paixão por transformar ideias complexas em soluções simples e elegantes.',
-    github: 'https://github.com',
-    linkedin: 'https://linkedin.com',
-    instagram: 'https://instagram.com',
-    avatar: profileAvatar
+    full_name: '',
+    email: '',
+    bio: '',
+    avatar_url: ''
   });
 
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user) return;
+      
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+
+        if (error && error.code !== 'PGRST116') throw error;
+
+        if (data) {
+          setProfileData({
+            full_name: data.full_name || '',
+            email: data.email || user.email || '',
+            bio: data.bio || '',
+            avatar_url: data.avatar_url || ''
+          });
+        } else {
+          setProfileData(prev => ({
+            ...prev,
+            email: user.email || ''
+          }));
+        }
+      } catch (error) {
+        console.error('Error fetching profile:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [user]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) return;
+
     setIsLoading(true);
 
-    // Simular salvamento - depois conectar com Supabase
-    setTimeout(() => {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .upsert({
+          id: user.id,
+          full_name: profileData.full_name,
+          email: profileData.email,
+          bio: profileData.bio,
+          avatar_url: profileData.avatar_url,
+          updated_at: new Date().toISOString()
+        });
+
+      if (error) throw error;
+
       toast({
         title: "Perfil atualizado!",
         description: "Suas informações foram salvas com sucesso.",
       });
+    } catch (error: any) {
+      toast({
+        title: "Erro ao salvar",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -52,12 +107,20 @@ const Profile = () => {
       reader.onload = (e) => {
         setProfileData({
           ...profileData,
-          avatar: e.target?.result as string
+          avatar_url: e.target?.result as string
         });
       };
       reader.readAsDataURL(file);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -82,7 +145,7 @@ const Profile = () => {
             <div className="flex items-center space-x-6">
               <div className="relative">
                 <img 
-                  src={profileData.avatar} 
+                  src={profileData.avatar_url || profileAvatar} 
                   alt="Avatar" 
                   className="w-24 h-24 rounded-full object-cover border-4 border-primary/20"
                 />
@@ -102,9 +165,9 @@ const Profile = () => {
               </div>
               
               <div>
-                <h3 className="font-semibold">{profileData.name}</h3>
-                <p className="text-sm text-muted-foreground">{profileData.profession}</p>
-                <Button variant="outline" size="sm" className="mt-2">
+                <h3 className="font-semibold">{profileData.full_name || 'Seu Nome'}</h3>
+                <p className="text-sm text-muted-foreground">{profileData.email}</p>
+                <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => document.getElementById('avatar-upload')?.click()}>
                   <Upload className="mr-2 h-4 w-4" />
                   Trocar foto
                 </Button>
@@ -126,20 +189,11 @@ const Profile = () => {
               <div>
                 <label className="text-sm font-medium">Nome Completo</label>
                 <Input
-                  name="name"
-                  value={profileData.name}
+                  name="full_name"
+                  value={profileData.full_name}
                   onChange={handleInputChange}
                   className="mt-1"
-                />
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium">Profissão</label>
-                <Input
-                  name="profession"
-                  value={profileData.profession}
-                  onChange={handleInputChange}
-                  className="mt-1"
+                  placeholder="Seu nome completo"
                 />
               </div>
               
@@ -151,28 +205,9 @@ const Profile = () => {
                   value={profileData.email}
                   onChange={handleInputChange}
                   className="mt-1"
+                  placeholder="seu@email.com"
                 />
               </div>
-              
-              <div>
-                <label className="text-sm font-medium">Telefone</label>
-                <Input
-                  name="phone"
-                  value={profileData.phone}
-                  onChange={handleInputChange}
-                  className="mt-1"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium">Localização</label>
-              <Input
-                name="location"
-                value={profileData.location}
-                onChange={handleInputChange}
-                className="mt-1"
-              />
             </div>
 
             <div>
@@ -189,50 +224,6 @@ const Profile = () => {
           </CardContent>
         </Card>
 
-        {/* Social Links */}
-        <Card className="portfolio-card">
-          <CardHeader>
-            <CardTitle>Redes Sociais</CardTitle>
-            <CardDescription>
-              Links para suas redes sociais e portfólios online
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <label className="text-sm font-medium">GitHub</label>
-              <Input
-                name="github"
-                value={profileData.github}
-                onChange={handleInputChange}
-                className="mt-1"
-                placeholder="https://github.com/seuusuario"
-              />
-            </div>
-            
-            <div>
-              <label className="text-sm font-medium">LinkedIn</label>
-              <Input
-                name="linkedin"
-                value={profileData.linkedin}
-                onChange={handleInputChange}
-                className="mt-1"
-                placeholder="https://linkedin.com/in/seuusuario"
-              />
-            </div>
-            
-            <div>
-              <label className="text-sm font-medium">Instagram</label>
-              <Input
-                name="instagram"
-                value={profileData.instagram}
-                onChange={handleInputChange}
-                className="mt-1"
-                placeholder="https://instagram.com/seuusuario"
-              />
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Save Button */}
         <div className="flex justify-end">
           <Button 
@@ -241,7 +232,11 @@ const Profile = () => {
             disabled={isLoading}
             className="px-8"
           >
-            <Save className="mr-2 h-4 w-4" />
+            {isLoading ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
+            )}
             {isLoading ? 'Salvando...' : 'Salvar Alterações'}
           </Button>
         </div>
