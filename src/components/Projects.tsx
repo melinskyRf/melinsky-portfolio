@@ -63,7 +63,7 @@ const Projects = () => {
       <section id="projects" className="py-20 bg-secondary/20">
         <div className="container mx-auto px-4">
           <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-16 fade-in">
+           <div className="text-center mb-16">
               <h2 className="text-4xl md:text-5xl font-bold mb-6">
                 Meus <span className="text-primary">Projetos</span>
               </h2>
@@ -92,12 +92,12 @@ const Projects = () => {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {projects.map((project, index) => (
               <Card 
                 key={project.id}
-                className="portfolio-card group fade-in"
-                style={{ animationDelay: `${index * 0.2}s` }}
+                 className="portfolio-card group"
+                 style={{ animationDelay: `${index * 0.2}s` }}
               >
                 <div className="relative overflow-hidden rounded-t-lg">
                   <img 
@@ -151,7 +151,7 @@ const Projects = () => {
             ))}
           </div>
 
-          <div className="text-center mt-12 fade-in">
+           <div className="text-center mt-12">
             <Button variant="outline" size="lg" className="hover:bg-primary hover:text-primary-foreground" asChild>
               <Link to="/projects">
                 Ver Todos os Projetos
