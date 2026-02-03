@@ -25,7 +25,7 @@ const Projects = () => {
     technologies: '',
     category: '',
     featured: false,
-    status: 'draft'
+    status: 'published'
   });
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,7 +65,7 @@ const Projects = () => {
       technologies: '',
       category: '',
       featured: false,
-      status: 'draft'
+      status: 'published'
     });
     setEditingProject(null);
     setImagePreview('');

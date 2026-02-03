@@ -1,29 +1,71 @@
 import { useState } from 'react';
-import { Mail, MapPin, Phone, Send, Github, Linkedin, Instagram, Settings } from 'lucide-react';
+import { Mail, MapPin, Phone, Send, Github, Linkedin, Instagram, Settings, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { z } from 'zod';
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Nome é obrigatório").max(100, "Nome muito longo"),
+  email: z.string().trim().email("Email inválido").max(255, "Email muito longo"),
+  subject: z.string().trim().min(1, "Assunto é obrigatório").max(200, "Assunto muito longo"),
+  message: z.string().trim().min(1, "Mensagem é obrigatória").max(2000, "Mensagem muito longa")
+});
 
 const Contact = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    subject: '',
     message: ''
   });
+  const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Simulate form submission
-    toast({
-      title: "Mensagem enviada!",
-      description: "Obrigado pelo contato. Retornarei em breve!",
-    });
-    
-    setFormData({ name: '', email: '', message: '' });
+    const validation = contactSchema.safeParse(formData);
+    if (!validation.success) {
+      toast({
+        title: "Erro de validação",
+        description: validation.error.errors[0].message,
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error } = await supabase
+        .from('contact_messages')
+        .insert({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: formData.subject.trim(),
+          message: formData.message.trim()
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: "Mensagem enviada!",
+        description: "Obrigado pelo contato. Retornarei em breve!",
+      });
+      
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (error: any) {
+      toast({
+        title: "Erro ao enviar",
+        description: "Tente novamente mais tarde.",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -94,6 +136,7 @@ const Contact = () => {
                       value={formData.name}
                       onChange={handleInputChange}
                       required
+                      maxLength={100}
                       className="bg-secondary/50 border-border focus:border-primary"
                     />
                   </div>
@@ -106,6 +149,20 @@ const Contact = () => {
                       value={formData.email}
                       onChange={handleInputChange}
                       required
+                      maxLength={255}
+                      className="bg-secondary/50 border-border focus:border-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <Input
+                      type="text"
+                      name="subject"
+                      placeholder="Assunto"
+                      value={formData.subject}
+                      onChange={handleInputChange}
+                      required
+                      maxLength={200}
                       className="bg-secondary/50 border-border focus:border-primary"
                     />
                   </div>
@@ -117,6 +174,7 @@ const Contact = () => {
                       value={formData.message}
                       onChange={handleInputChange}
                       required
+                      maxLength={2000}
                       rows={5}
                       className="bg-secondary/50 border-border focus:border-primary resize-none"
                     />
@@ -126,9 +184,14 @@ const Contact = () => {
                     type="submit" 
                     className="w-full glow-primary hover:scale-105 transition-all duration-300"
                     size="lg"
+                    disabled={loading}
                   >
-                    <Send className="mr-2 h-4 w-4" />
-                    Enviar Mensagem
+                    {loading ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Send className="mr-2 h-4 w-4" />
+                    )}
+                    {loading ? 'Enviando...' : 'Enviar Mensagem'}
                   </Button>
                 </form>
               </CardContent>
