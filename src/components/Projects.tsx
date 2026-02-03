@@ -84,6 +84,7 @@ const Projects = () => {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16 fade-in">
             <h2 className="text-4xl md:text-5xl font-bold mb-6">
+              <span className="block">Meus</span>
               <span className="text-primary">Projetos</span>
             </h2>
             <div className="w-20 h-1 bg-primary mx-auto rounded-full mb-4"></div>
