@@ -1,53 +1,51 @@
-import { useState } from 'react';
-import { Mail, MapPin, Phone, Send, Github, Linkedin, Instagram, Settings, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
-import { z } from 'zod';
+import { useState } from "react";
+import { Mail, MapPin, Phone, Send, Github, Linkedin, Instagram, Settings, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Nome é obrigatório").max(100, "Nome muito longo"),
   email: z.string().trim().email("Email inválido").max(255, "Email muito longo"),
   subject: z.string().trim().min(1, "Assunto é obrigatório").max(200, "Assunto muito longo"),
-  message: z.string().trim().min(1, "Mensagem é obrigatória").max(2000, "Mensagem muito longa")
+  message: z.string().trim().min(1, "Mensagem é obrigatória").max(2000, "Mensagem muito longa"),
 });
 
 const Contact = () => {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
   });
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const validation = contactSchema.safeParse(formData);
     if (!validation.success) {
       toast({
         title: "Erro de validação",
         description: validation.error.errors[0].message,
-        variant: "destructive"
+        variant: "destructive",
       });
       return;
     }
 
     setLoading(true);
     try {
-      const { error } = await supabase
-        .from('contact_messages')
-        .insert({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          subject: formData.subject.trim(),
-          message: formData.message.trim()
-        });
+      const { error } = await supabase.from("contact_messages").insert({
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        subject: formData.subject.trim(),
+        message: formData.message.trim(),
+      });
 
       if (error) throw error;
 
@@ -55,13 +53,13 @@ const Contact = () => {
         title: "Mensagem enviada!",
         description: "Obrigado pelo contato. Retornarei em breve!",
       });
-      
-      setFormData({ name: '', email: '', subject: '', message: '' });
+
+      setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (error: any) {
       toast({
         title: "Erro ao enviar",
         description: "Tente novamente mais tarde.",
-        variant: "destructive"
+        variant: "destructive",
       });
     } finally {
       setLoading(false);
@@ -71,36 +69,36 @@ const Contact = () => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
   const contactInfo = [
     {
       icon: Mail,
-      title: 'Email',
-      value: 'rafael.melinsky@exemplo.com',
-      href: 'mailto:rafael.melinsky@exemplo.com'
+      title: "Email",
+      value: "zjzjzjcjxjssn@gmail.com",
+      href: "mailto:zjzjzjcjxjssn@gmail.com",
     },
     {
       icon: Phone,
-      title: 'Telefone',
-      value: '+55 (11) 99999-9999',
-      href: 'tel:+5511999999999'
+      title: "Telefone",
+      value: "+55 (11) 99999-9999",
+      href: "tel:+5511999999999",
     },
     {
       icon: MapPin,
-      title: 'Localização',
-      value: 'São Paulo, SP',
-      href: '#'
-    }
+      title: "Localização",
+      value: "São Paulo, SP",
+      href: "#",
+    },
   ];
 
   const socialLinks = [
-    { icon: Github, href: 'https://github.com', label: 'GitHub' },
-    { icon: Linkedin, href: 'https://linkedin.com', label: 'LinkedIn' },
-    { icon: Instagram, href: 'https://instagram.com', label: 'Instagram' },
-    { icon: Settings, href: '/login', label: 'Admin', isAdmin: true },
+    { icon: Github, href: "https://github.com", label: "GitHub" },
+    { icon: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
+    { icon: Instagram, href: "https://instagram.com", label: "Instagram" },
+    { icon: Settings, href: "/login", label: "Admin", isAdmin: true },
   ];
 
   return (
@@ -140,7 +138,7 @@ const Contact = () => {
                       className="bg-secondary/50 border-border focus:border-primary"
                     />
                   </div>
-                  
+
                   <div>
                     <Input
                       type="email"
@@ -166,7 +164,7 @@ const Contact = () => {
                       className="bg-secondary/50 border-border focus:border-primary"
                     />
                   </div>
-                  
+
                   <div>
                     <Textarea
                       name="message"
@@ -179,19 +177,15 @@ const Contact = () => {
                       className="bg-secondary/50 border-border focus:border-primary resize-none"
                     />
                   </div>
-                  
-                  <Button 
-                    type="submit" 
+
+                  <Button
+                    type="submit"
                     className="w-full glow-primary hover:scale-105 transition-all duration-300"
                     size="lg"
                     disabled={loading}
                   >
-                    {loading ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <Send className="mr-2 h-4 w-4" />
-                    )}
-                    {loading ? 'Enviando...' : 'Enviar Mensagem'}
+                    {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                    {loading ? "Enviando..." : "Enviar Mensagem"}
                   </Button>
                 </form>
               </CardContent>
@@ -230,7 +224,7 @@ const Contact = () => {
                       target={social.isAdmin ? "_self" : "_blank"}
                       rel={social.isAdmin ? undefined : "noopener noreferrer"}
                       className={`p-3 bg-secondary/20 rounded-lg hover:bg-primary/10 hover:text-primary transition-all duration-300 hover:scale-110 ${
-                        social.isAdmin ? 'opacity-60 hover:opacity-100' : ''
+                        social.isAdmin ? "opacity-60 hover:opacity-100" : ""
                       }`}
                       aria-label={social.label}
                     >
