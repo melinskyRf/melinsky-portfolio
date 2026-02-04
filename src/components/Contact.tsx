@@ -83,8 +83,8 @@ const Contact = () => {
     {
       icon: Phone,
       title: "Telefone",
-      value: "+55 (11) 99999-9999",
-      href: "tel:+5511999999999",
+      value: "+55 11 96853-2434",
+      href: "tel:+5511968532434",
     },
     {
       icon: MapPin,
@@ -97,7 +97,7 @@ const Contact = () => {
   const socialLinks = [
     { icon: Github, href: "https://github.com", label: "GitHub" },
     { icon: Linkedin, href: "https://linkedin.com", label: "LinkedIn" },
-    { icon: Instagram, href: "https://instagram.com", label: "Instagram" },
+    { icon: Instagram, href: "https://www.instagram.com/melinsky_rfa/", label: "Instagram" },
     { icon: Settings, href: "/login", label: "Admin", isAdmin: true },
   ];
 
