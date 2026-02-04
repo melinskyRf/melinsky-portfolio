@@ -77,8 +77,8 @@ const Contact = () => {
     {
       icon: Mail,
       title: "Email",
-      value: "zjzjzjcjxjssn@gmail.com",
-      href: "mailto:zjzjzjcjxjssn@gmail.com",
+      value: "rafaemelinsky@gmail.com",
+      href: "mailto:rafaemelinsky@gmail.com",
     },
     {
       icon: Phone,
