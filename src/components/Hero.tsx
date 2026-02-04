@@ -2,23 +2,22 @@ import { ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import profileAvatar from '@/assets/rafael-profile.png';
 import '../types/spline.d.ts';
-
 const Hero = () => {
   const scrollToProjects = () => {
     const element = document.querySelector('#projects');
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      element.scrollIntoView({
+        behavior: 'smooth'
+      });
     }
   };
-
-  return (
-    <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden">
+  return <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden">
       {/* Spline 3D Background */}
       <div className="absolute inset-0 w-full h-full">
-        <spline-viewer 
-          url="https://prod.spline.design/j6DkxJ2mKyUlDpr8/scene.splinecode"
-          style={{ width: '100%', height: '100%' }}
-        />
+        <spline-viewer url="https://prod.spline.design/j6DkxJ2mKyUlDpr8/scene.splinecode" style={{
+        width: '100%',
+        height: '100%'
+      }} />
       </div>
       
       {/* Dark overlay for better text readability */}
@@ -29,11 +28,7 @@ const Hero = () => {
           {/* Profile Image */}
           <div className="mb-8">
             <div className="w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-primary/20 glow-subtle">
-              <img 
-                src="/lovable-uploads/4f839186-f0b0-402a-914a-7305305d78f3.png" 
-                alt="Rafael Melinsky" 
-                className="w-full h-full object-cover"
-              />
+              <img alt="Rafael Melinsky" className="w-full h-full object-cover" src="/lovable-uploads/c4104cf3-b4fb-44e5-8c61-018d2c94ff14.png" />
             </div>
           </div>
 
@@ -52,29 +47,20 @@ const Hero = () => {
 
           {/* CTA Button */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Button 
-              size="lg"
-              className="px-8 py-6 text-lg glow-primary hover:scale-105 transition-all duration-300"
-              onClick={scrollToProjects}
-            >
+            <Button size="lg" className="px-8 py-6 text-lg glow-primary hover:scale-105 transition-all duration-300" onClick={scrollToProjects}>
               Ver Portfólio
               <ArrowDown className="ml-2 h-5 w-5" />
             </Button>
             
-            <Button 
-              variant="outline" 
-              size="lg"
-              className="px-8 py-6 text-lg border-primary/20 hover:border-primary hover:bg-primary/10 transition-all duration-300"
-              onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })}
-            >
+            <Button variant="outline" size="lg" className="px-8 py-6 text-lg border-primary/20 hover:border-primary hover:bg-primary/10 transition-all duration-300" onClick={() => document.querySelector('#contact')?.scrollIntoView({
+            behavior: 'smooth'
+          })}>
               Entre em Contato
             </Button>
           </div>
         </div>
       </div>
 
-    </section>
-  );
+    </section>;
 };
-
 export default Hero;
