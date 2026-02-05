@@ -1,17 +1,29 @@
+import { memo, useCallback } from 'react';
 import { Heart, Github, Linkedin, Instagram } from 'lucide-react';
 
-const Footer = () => {
-  const currentYear = new Date().getFullYear();
-  
-  const socialLinks = [
-    { icon: Github, href: 'https://github.com', label: 'GitHub' },
-    { icon: Linkedin, href: 'https://linkedin.com', label: 'LinkedIn' },
-    { icon: Instagram, href: 'https://instagram.com', label: 'Instagram' },
-  ];
+const socialLinks = [
+  { icon: Github, href: 'https://github.com', label: 'GitHub' },
+  { icon: Linkedin, href: 'https://linkedin.com', label: 'LinkedIn' },
+  { icon: Instagram, href: 'https://instagram.com', label: 'Instagram' },
+];
 
-  const scrollToTop = () => {
+const navLinks = [
+  { href: '#home', label: 'Home' },
+  { href: '#about', label: 'Sobre' },
+  { href: '#projects', label: 'Projetos' },
+  { href: '#contact', label: 'Contato' },
+];
+
+const Footer = memo(() => {
+  const currentYear = new Date().getFullYear();
+
+  const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
+
+  const scrollToSection = useCallback((href: string) => {
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
 
   return (
     <footer className="bg-secondary/40 border-t border-border">
@@ -36,15 +48,10 @@ const Footer = () => {
             <div>
               <h3 className="text-lg font-semibold mb-4">Links Rápidos</h3>
               <nav className="space-y-2">
-                {[
-                  { href: '#home', label: 'Home' },
-                  { href: '#about', label: 'Sobre' },
-                  { href: '#projects', label: 'Projetos' },
-                  { href: '#contact', label: 'Contato' },
-                ].map((link) => (
+                {navLinks.map((link) => (
                   <button
                     key={link.href}
-                    onClick={() => document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' })}
+                    onClick={() => scrollToSection(link.href)}
                     className="block text-muted-foreground hover:text-primary transition-colors"
                   >
                     {link.label}
@@ -57,18 +64,21 @@ const Footer = () => {
             <div>
               <h3 className="text-lg font-semibold mb-4">Redes Sociais</h3>
               <div className="flex space-x-4">
-                {socialLinks.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 bg-secondary/50 rounded-lg hover:bg-primary/10 hover:text-primary transition-all duration-300 hover:scale-110"
-                    aria-label={social.label}
-                  >
-                    <social.icon className="h-5 w-5" />
-                  </a>
-                ))}
+                {socialLinks.map((social) => {
+                  const IconComponent = social.icon;
+                  return (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 bg-secondary/50 rounded-lg hover:bg-primary/10 hover:text-primary transition-all duration-300 hover:scale-110"
+                      aria-label={social.label}
+                    >
+                      <IconComponent className="h-5 w-5" />
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -88,7 +98,7 @@ const Footer = () => {
               >
                 <span>Voltar ao topo</span>
                 <div className="w-6 h-6 border border-muted-foreground rounded-full flex items-center justify-center group-hover:border-primary transition-colors">
-                  <div className="w-2 h-2 border-t border-r border-muted-foreground rotate-[-45deg] group-hover:border-primary transition-colors"></div>
+                  <div className="w-2 h-2 border-t border-r border-muted-foreground rotate-[-45deg] group-hover:border-primary transition-colors" />
                 </div>
               </button>
             </div>
@@ -97,6 +107,8 @@ const Footer = () => {
       </div>
     </footer>
   );
-};
+});
+
+Footer.displayName = 'Footer';
 
 export default Footer;
