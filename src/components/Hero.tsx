@@ -1,8 +1,9 @@
-import { memo, useCallback, lazy, Suspense } from 'react';
+import { memo, useCallback, Suspense } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useIsMobile } from '@/hooks/use-mobile';
 
-// Lazy load Spline viewer for better performance
+// Spline viewer only for desktop - too heavy for mobile
 const SplineViewer = memo(() => (
   <div className="absolute inset-0 w-full h-full">
     <spline-viewer 
@@ -14,7 +15,21 @@ const SplineViewer = memo(() => (
 
 SplineViewer.displayName = 'SplineViewer';
 
+// Lightweight gradient background for mobile
+const MobileBackground = memo(() => (
+  <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background">
+    <div className="absolute inset-0 opacity-30">
+      <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
+      <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-primary/10 rounded-full blur-2xl" />
+    </div>
+  </div>
+));
+
+MobileBackground.displayName = 'MobileBackground';
+
 const Hero = memo(() => {
+  const isMobile = useIsMobile();
+  
   const scrollToSection = useCallback((selector: string) => {
     const element = document.querySelector(selector);
     if (element) {
@@ -24,10 +39,14 @@ const Hero = memo(() => {
 
   return (
     <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Spline 3D Background - Lazy loaded */}
-      <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
-        <SplineViewer />
-      </Suspense>
+      {/* Spline 3D Background only on desktop - Mobile gets lightweight gradient */}
+      {isMobile ? (
+        <MobileBackground />
+      ) : (
+        <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+          <SplineViewer />
+        </Suspense>
+      )}
       
       {/* Dark overlay for better text readability */}
       <div className="absolute inset-0 bg-background/20 backdrop-blur-[1px]" />
