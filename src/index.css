@@ -129,10 +129,12 @@
     transition: var(--transition-smooth);
   }
 
-  .portfolio-card:hover {
-    border-color: hsl(var(--primary));
-    box-shadow: var(--glow-subtle);
-    transform: translateY(-4px);
+  @media (min-width: 769px) {
+    .portfolio-card:hover {
+      border-color: hsl(var(--primary));
+      box-shadow: var(--glow-subtle);
+      transform: translateY(-4px);
+    }
   }
 
   /* Hero Section */
