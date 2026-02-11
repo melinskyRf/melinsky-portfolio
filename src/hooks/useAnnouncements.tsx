@@ -9,6 +9,9 @@ export interface Announcement {
   message: string;
   type: 'info' | 'success' | 'warning' | 'new_project';
   active: boolean;
+  scheduled_at: string | null;
+  expires_at: string | null;
+  sent_push: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -38,7 +41,7 @@ export function useAnnouncements() {
     fetchAnnouncements();
   }, []);
 
-  const createAnnouncement = async (announcement: Omit<Announcement, 'id' | 'user_id' | 'created_at' | 'updated_at'>) => {
+  const createAnnouncement = async (announcement: Omit<Announcement, 'id' | 'user_id' | 'created_at' | 'updated_at' | 'sent_push'>) => {
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) return;
 
@@ -86,5 +89,33 @@ export function useAnnouncements() {
     await updateAnnouncement(id, { active });
   };
 
-  return { announcements, loading, createAnnouncement, updateAnnouncement, deleteAnnouncement, toggleActive, refetch: fetchAnnouncements };
+  const sendPushNotification = async (id: string, title: string, message: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('push-notifications/send', {
+        method: 'POST',
+        body: { title, message, announcementId: id },
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: 'Push enviado!',
+        description: `Enviado para ${data?.sent || 0} de ${data?.total || 0} inscritos`,
+      });
+      fetchAnnouncements();
+    } catch (error) {
+      toast({ title: 'Erro ao enviar push', description: String(error), variant: 'destructive' });
+    }
+  };
+
+  return {
+    announcements,
+    loading,
+    createAnnouncement,
+    updateAnnouncement,
+    deleteAnnouncement,
+    toggleActive,
+    sendPushNotification,
+    refetch: fetchAnnouncements,
+  };
 }

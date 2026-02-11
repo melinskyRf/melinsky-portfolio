@@ -18,8 +18,11 @@ export type Database = {
         Row: {
           active: boolean
           created_at: string
+          expires_at: string | null
           id: string
           message: string
+          scheduled_at: string | null
+          sent_push: boolean
           title: string
           type: string
           updated_at: string
@@ -28,8 +31,11 @@ export type Database = {
         Insert: {
           active?: boolean
           created_at?: string
+          expires_at?: string | null
           id?: string
           message: string
+          scheduled_at?: string | null
+          sent_push?: boolean
           title: string
           type?: string
           updated_at?: string
@@ -38,12 +44,33 @@ export type Database = {
         Update: {
           active?: boolean
           created_at?: string
+          expires_at?: string | null
           id?: string
           message?: string
+          scheduled_at?: string | null
+          sent_push?: boolean
           title?: string
           type?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      app_settings: {
+        Row: {
+          created_at: string
+          key: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          key: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          value?: string
         }
         Relationships: []
       }
@@ -149,6 +176,30 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
         }
         Relationships: []
       }
