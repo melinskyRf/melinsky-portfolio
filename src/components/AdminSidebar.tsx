@@ -6,7 +6,8 @@ import {
   Mail, 
   Settings, 
   LogOut,
-  Home
+  Home,
+  Megaphone
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -38,6 +39,11 @@ const AdminSidebar = () => {
       path: '/admin/messages', 
       label: 'Mensagens', 
       icon: Mail 
+    },
+    {
+      path: '/admin/announcements',
+      label: 'Avisos',
+      icon: Megaphone
     },
     { 
       path: '/admin/settings', 

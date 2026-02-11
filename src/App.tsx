@@ -14,6 +14,7 @@ import Profile from "./pages/admin/Profile";
 import Projects from "./pages/admin/Projects";
 import Messages from "./pages/admin/Messages";
 import Settings from "./pages/admin/Settings";
+import Announcements from "./pages/admin/Announcements";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const App = () => (
                 <Route path="profile" element={<Profile />} />
                 <Route path="projects" element={<Projects />} />
                 <Route path="messages" element={<Messages />} />
+                <Route path="announcements" element={<Announcements />} />
                 <Route path="settings" element={<Settings />} />
               </Route>
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
