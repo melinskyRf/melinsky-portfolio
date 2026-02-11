@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import AnnouncementBanner from '@/components/AnnouncementBanner';
+import PushNotificationPrompt from '@/components/PushNotificationPrompt';
 import About from '@/components/About';
 import Projects from '@/components/Projects';
 import Contact from '@/components/Contact';
@@ -39,6 +40,7 @@ const Index = () => {
       <Projects />
       <Contact />
       <Footer />
+      <PushNotificationPrompt />
     </div>
   );
 };
