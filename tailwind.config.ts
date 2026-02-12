@@ -133,6 +133,17 @@ export default {
 					}
 				}
 			},
+				'bell-ring': {
+					'0%': { transform: 'rotate(0deg)' },
+					'10%': { transform: 'rotate(14deg)' },
+					'20%': { transform: 'rotate(-14deg)' },
+					'30%': { transform: 'rotate(10deg)' },
+					'40%': { transform: 'rotate(-8deg)' },
+					'50%': { transform: 'rotate(4deg)' },
+					'60%': { transform: 'rotate(0deg)' },
+					'100%': { transform: 'rotate(0deg)' }
+				}
+			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
@@ -140,7 +151,8 @@ export default {
 				'fade-up': 'fade-up 0.4s ease-out',
 				'slide-in-right': 'slide-in-right 0.3s ease-out',
 				'bounce-soft': 'bounce-soft 2s ease-in-out infinite',
-				'glow': 'glow 2s ease-in-out infinite'
+				'glow': 'glow 2s ease-in-out infinite',
+				'bell-ring': 'bell-ring 1s ease-in-out infinite'
 			}
 		}
 	},

@@ -81,12 +81,12 @@ const AnnouncementBanner = memo(() => {
       {hasAnnouncements && (
         <button
           onClick={() => setShowHistory(!showHistory)}
-          className="fixed bottom-20 right-4 z-50 bg-primary text-primary-foreground rounded-full p-3 shadow-lg hover:scale-105 active:scale-95 transition-transform"
+          className={`fixed bottom-20 right-4 z-50 bg-primary text-primary-foreground rounded-full p-3 shadow-lg hover:scale-105 active:scale-95 transition-transform ${unreadCount > 0 ? 'animate-bell-ring' : ''}`}
           aria-label="Ver avisos"
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
               {unreadCount}
             </span>
           )}
