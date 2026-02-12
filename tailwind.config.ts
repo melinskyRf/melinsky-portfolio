@@ -131,8 +131,7 @@ export default {
 					'50%': {
 						boxShadow: '0 0 30px rgba(59, 130, 246, 0.6)'
 					}
-				}
-			},
+				},
 				'bell-ring': {
 					'0%': { transform: 'rotate(0deg)' },
 					'10%': { transform: 'rotate(14deg)' },
