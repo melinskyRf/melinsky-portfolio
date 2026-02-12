@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import { X, Info, CheckCircle, AlertTriangle, Rocket } from 'lucide-react';
+import { X, Info, CheckCircle, AlertTriangle, Rocket, Bell } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface Announcement {
@@ -20,6 +20,7 @@ const typeStyles: Record<string, { bg: string; border: string; icon: typeof Info
 const AnnouncementBanner = memo(() => {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [showHistory, setShowHistory] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem('dismissed_announcements');
@@ -32,7 +33,7 @@ const AnnouncementBanner = memo(() => {
       .select('id, title, message, type, created_at')
       .eq('active', true)
       .order('created_at', { ascending: false })
-      .limit(3)
+      .limit(20)
       .then(({ data }) => {
         if (data) setAnnouncements(data as Announcement[]);
       });
@@ -46,30 +47,98 @@ const AnnouncementBanner = memo(() => {
   };
 
   const visible = announcements.filter((a) => !dismissed.has(a.id));
-  if (visible.length === 0) return null;
+  const hasAnnouncements = announcements.length > 0;
+  const unreadCount = visible.length;
 
   return (
-    <div className="fixed top-16 left-0 right-0 z-40 flex flex-col items-center gap-2 px-4 pt-2 pointer-events-none">
-      {visible.map((a) => {
-        const style = typeStyles[a.type] || typeStyles.info;
-        const Icon = style.icon;
-        return (
-          <div
-            key={a.id}
-            className={`pointer-events-auto w-full max-w-2xl ${style.bg} ${style.border} border rounded-lg px-4 py-3 flex items-start gap-3 shadow-lg backdrop-blur-md animate-in slide-in-from-top-2 duration-300`}
-          >
-            <Icon className={`h-5 w-5 ${style.text} flex-shrink-0 mt-0.5`} />
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-sm">{a.title}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">{a.message}</p>
+    <>
+      {/* Active banners */}
+      {visible.length > 0 && !showHistory && (
+        <div className="fixed top-16 left-0 right-0 z-40 flex flex-col items-center gap-2 px-4 pt-2 pointer-events-none">
+          {visible.slice(0, 3).map((a) => {
+            const style = typeStyles[a.type] || typeStyles.info;
+            const Icon = style.icon;
+            return (
+              <div
+                key={a.id}
+                className={`pointer-events-auto w-full max-w-2xl ${style.bg} ${style.border} border rounded-lg px-4 py-3 flex items-start gap-3 shadow-lg backdrop-blur-md animate-in slide-in-from-top-2 duration-300`}
+              >
+                <Icon className={`h-5 w-5 ${style.text} flex-shrink-0 mt-0.5`} />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm">{a.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{a.message}</p>
+                </div>
+                <button onClick={() => dismiss(a.id)} className="text-muted-foreground hover:text-foreground flex-shrink-0">
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Bell icon - fixed bottom right */}
+      {hasAnnouncements && (
+        <button
+          onClick={() => setShowHistory(!showHistory)}
+          className="fixed bottom-20 right-4 z-50 bg-primary text-primary-foreground rounded-full p-3 shadow-lg hover:scale-105 active:scale-95 transition-transform"
+          aria-label="Ver avisos"
+        >
+          <Bell className="h-5 w-5" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+              {unreadCount}
+            </span>
+          )}
+        </button>
+      )}
+
+      {/* History panel */}
+      {showHistory && (
+        <>
+          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={() => setShowHistory(false)} />
+          <div className="fixed bottom-0 right-0 z-50 w-full max-w-md h-[70vh] md:h-[60vh] md:bottom-4 md:right-4 md:rounded-xl rounded-t-xl bg-background border border-border shadow-2xl flex flex-col animate-in slide-in-from-bottom-4 duration-300">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+              <h3 className="font-semibold flex items-center gap-2">
+                <Bell className="h-4 w-4 text-primary" /> Avisos
+              </h3>
+              <button onClick={() => setShowHistory(false)} className="text-muted-foreground hover:text-foreground">
+                <X className="h-5 w-5" />
+              </button>
             </div>
-            <button onClick={() => dismiss(a.id)} className="text-muted-foreground hover:text-foreground flex-shrink-0">
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {announcements.length === 0 ? (
+                <p className="text-center text-muted-foreground text-sm py-8">Nenhum aviso ainda.</p>
+              ) : (
+                announcements.map((a) => {
+                  const style = typeStyles[a.type] || typeStyles.info;
+                  const Icon = style.icon;
+                  const isNew = !dismissed.has(a.id);
+                  return (
+                    <div
+                      key={a.id}
+                      className={`${style.bg} ${style.border} border rounded-lg px-4 py-3 flex items-start gap-3 ${isNew ? 'ring-1 ring-primary/30' : 'opacity-70'}`}
+                    >
+                      <Icon className={`h-5 w-5 ${style.text} flex-shrink-0 mt-0.5`} />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium text-sm">{a.title}</p>
+                          {isNew && <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full font-medium">Novo</span>}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">{a.message}</p>
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          {new Date(a.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </div>
-        );
-      })}
-    </div>
+        </>
+      )}
+    </>
   );
 });
 
