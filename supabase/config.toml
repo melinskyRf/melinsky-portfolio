@@ -2,3 +2,6 @@ project_id = "ztombncbwnacyvbasriw"
 
 [functions.push-notifications]
 verify_jwt = false
+
+[functions.notify-telegram]
+verify_jwt = false

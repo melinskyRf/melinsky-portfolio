@@ -77,6 +77,16 @@ const Contact = memo(() => {
 
       if (error) throw error;
 
+      // Send to Telegram (non-blocking)
+      supabase.functions.invoke("notify-telegram", {
+        body: {
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: formData.subject.trim(),
+          message: formData.message.trim(),
+        },
+      }).catch((err) => console.error("Telegram notification failed:", err));
+
       toast({
         title: "Mensagem enviada!",
         description: "Obrigado pelo contato. Retornarei em breve!",
