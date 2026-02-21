@@ -21,6 +21,7 @@ const AnnouncementBanner = memo(() => {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [showHistory, setShowHistory] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     const stored = localStorage.getItem('dismissed_announcements');
@@ -52,24 +53,24 @@ const AnnouncementBanner = memo(() => {
 
   return (
     <>
-      {/* Active banners */}
-      {visible.length > 0 && !showHistory && (
-        <div className="fixed top-16 left-0 right-0 z-40 flex flex-col items-center gap-2 px-4 pt-2 pointer-events-none">
+      {/* Small side toast for active announcements */}
+      {visible.length > 0 && !showHistory && expanded && (
+        <div className="fixed top-20 right-4 z-40 flex flex-col gap-2 w-72 animate-in slide-in-from-right-4 duration-300">
           {visible.slice(0, 3).map((a) => {
             const style = typeStyles[a.type] || typeStyles.info;
             const Icon = style.icon;
             return (
               <div
                 key={a.id}
-                className={`pointer-events-auto w-full max-w-2xl ${style.bg} ${style.border} border rounded-lg px-4 py-3 flex items-start gap-3 shadow-lg backdrop-blur-md animate-in slide-in-from-top-2 duration-300`}
+                className={`${style.bg} ${style.border} border rounded-lg px-3 py-2 flex items-start gap-2 shadow-md backdrop-blur-md text-sm`}
               >
-                <Icon className={`h-5 w-5 ${style.text} flex-shrink-0 mt-0.5`} />
+                <Icon className={`h-4 w-4 ${style.text} flex-shrink-0 mt-0.5`} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm">{a.title}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{a.message}</p>
+                  <p className="font-medium text-xs leading-tight">{a.title}</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{a.message}</p>
                 </div>
                 <button onClick={() => dismiss(a.id)} className="text-muted-foreground hover:text-foreground flex-shrink-0">
-                  <X className="h-4 w-4" />
+                  <X className="h-3 w-3" />
                 </button>
               </div>
             );
@@ -80,13 +81,19 @@ const AnnouncementBanner = memo(() => {
       {/* Bell icon - fixed bottom right */}
       {hasAnnouncements && (
         <button
-          onClick={() => setShowHistory(!showHistory)}
-          className={`fixed bottom-20 right-4 z-50 bg-primary text-primary-foreground rounded-full p-3 shadow-lg hover:scale-105 active:scale-95 transition-transform ${unreadCount > 0 ? 'animate-bell-ring' : ''}`}
+          onClick={() => {
+            if (visible.length > 0 && !showHistory) {
+              setExpanded(!expanded);
+            } else {
+              setShowHistory(!showHistory);
+            }
+          }}
+          className={`fixed bottom-20 right-4 z-50 bg-primary text-primary-foreground rounded-full p-2.5 shadow-lg hover:scale-105 active:scale-95 transition-transform ${unreadCount > 0 ? 'animate-bell-ring' : ''}`}
           aria-label="Ver avisos"
         >
-          <Bell className="h-5 w-5" />
+          <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+            <span className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">
               {unreadCount}
             </span>
           )}
@@ -97,16 +104,16 @@ const AnnouncementBanner = memo(() => {
       {showHistory && (
         <>
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={() => setShowHistory(false)} />
-          <div className="fixed bottom-0 right-0 z-50 w-full max-w-md h-[70vh] md:h-[60vh] md:bottom-4 md:right-4 md:rounded-xl rounded-t-xl bg-background border border-border shadow-2xl flex flex-col animate-in slide-in-from-bottom-4 duration-300">
+          <div className="fixed bottom-0 right-0 z-50 w-full max-w-sm h-[60vh] md:bottom-4 md:right-4 md:rounded-xl rounded-t-xl bg-background border border-border shadow-2xl flex flex-col animate-in slide-in-from-bottom-4 duration-300">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <h3 className="font-semibold flex items-center gap-2">
+              <h3 className="font-semibold text-sm flex items-center gap-2">
                 <Bell className="h-4 w-4 text-primary" /> Avisos
               </h3>
               <button onClick={() => setShowHistory(false)} className="text-muted-foreground hover:text-foreground">
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {announcements.length === 0 ? (
                 <p className="text-center text-muted-foreground text-sm py-8">Nenhum aviso ainda.</p>
               ) : (
@@ -117,15 +124,15 @@ const AnnouncementBanner = memo(() => {
                   return (
                     <div
                       key={a.id}
-                      className={`${style.bg} ${style.border} border rounded-lg px-4 py-3 flex items-start gap-3 ${isNew ? 'ring-1 ring-primary/30' : 'opacity-70'}`}
+                      className={`${style.bg} ${style.border} border rounded-lg px-3 py-2 flex items-start gap-2 ${isNew ? 'ring-1 ring-primary/30' : 'opacity-70'}`}
                     >
-                      <Icon className={`h-5 w-5 ${style.text} flex-shrink-0 mt-0.5`} />
+                      <Icon className={`h-4 w-4 ${style.text} flex-shrink-0 mt-0.5`} />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="font-medium text-sm">{a.title}</p>
-                          {isNew && <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded-full font-medium">Novo</span>}
+                          <p className="font-medium text-xs">{a.title}</p>
+                          {isNew && <span className="text-[9px] bg-primary/20 text-primary px-1 py-0.5 rounded-full font-medium">Novo</span>}
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">{a.message}</p>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">{a.message}</p>
                         <p className="text-[10px] text-muted-foreground mt-1">
                           {new Date(a.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                         </p>
