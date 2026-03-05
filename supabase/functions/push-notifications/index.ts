@@ -282,6 +282,43 @@ async function encryptPayload(
   return { body: body.buffer };
 }
 
+// --- Input validation helpers ---
+
+function validateSubscriptionInput(subscription: any): string | null {
+  if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
+    return "Missing required subscription fields";
+  }
+
+  // Validate endpoint is a valid HTTPS URL
+  try {
+    const endpointUrl = new URL(subscription.endpoint);
+    if (endpointUrl.protocol !== "https:") {
+      return "Endpoint must use HTTPS";
+    }
+  } catch {
+    return "Invalid endpoint URL";
+  }
+
+  // Validate key format (base64url) and length
+  const base64urlPattern = /^[A-Za-z0-9_-]+$/;
+  const p256dh = subscription.keys.p256dh;
+  const auth = subscription.keys.auth;
+
+  if (!base64urlPattern.test(p256dh) || p256dh.length < 20 || p256dh.length > 200) {
+    return "Invalid p256dh key format or length";
+  }
+  if (!base64urlPattern.test(auth) || auth.length < 10 || auth.length > 100) {
+    return "Invalid auth key format or length";
+  }
+
+  // Validate endpoint length
+  if (subscription.endpoint.length > 2000) {
+    return "Endpoint URL too long";
+  }
+
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -303,8 +340,10 @@ Deno.serve(async (req) => {
     // POST /subscribe - Save push subscription
     if (req.method === "POST" && path === "subscribe") {
       const { subscription } = await req.json();
-      if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
-        return new Response(JSON.stringify({ error: "Invalid subscription" }), {
+      
+      const validationError = validateSubscriptionInput(subscription);
+      if (validationError) {
+        return new Response(JSON.stringify({ error: validationError }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
@@ -399,10 +438,37 @@ Deno.serve(async (req) => {
       );
     }
 
-    // POST /unsubscribe - Remove push subscription
+    // POST /unsubscribe - Remove push subscription (requires matching subscription keys)
     if (req.method === "POST" && path === "unsubscribe") {
-      const { endpoint } = await req.json();
-      await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+      const { subscription } = await req.json();
+      
+      if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
+        return new Response(JSON.stringify({ error: "Invalid subscription data" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Verify the subscription matches before deleting (proof of ownership)
+      const { data: existing } = await supabase
+        .from("push_subscriptions")
+        .select("endpoint, p256dh, auth")
+        .eq("endpoint", subscription.endpoint)
+        .single();
+
+      if (
+        !existing ||
+        existing.p256dh !== subscription.keys.p256dh ||
+        existing.auth !== subscription.keys.auth
+      ) {
+        return new Response(JSON.stringify({ error: "Subscription not found or mismatch" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      await supabase.from("push_subscriptions").delete().eq("endpoint", subscription.endpoint);
+
       return new Response(JSON.stringify({ success: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -413,8 +479,8 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("Error:", error);
-    return new Response(JSON.stringify({ error: String(error) }), {
+    console.error("Push notification error:", error);
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
