@@ -127,9 +127,10 @@ export const useProjects = () => {
         .update(updateData)
         .eq('id', id)
         .select()
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
+      if (!data) throw new Error('Projeto não encontrado ou sem permissão.');
 
       setProjects(prev => prev.map(p => p.id === id ? data : p));
       toast({
