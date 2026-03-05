@@ -26,14 +26,13 @@ const AllProjects = () => {
     const fetchProjects = async () => {
       try {
         const { data, error } = await supabase
-          .from('projects')
-          .select('*')
-          .eq('status', 'published')
+          .from('public_projects' as any)
+          .select('id, title, description, image_url, project_url, technologies, category, featured')
           .order('featured', { ascending: false })
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        setProjects(data || []);
+        setProjects((data as unknown as Project[]) || []);
       } catch (error) {
         console.error('Error fetching projects:', error);
       } finally {
