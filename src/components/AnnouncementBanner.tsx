@@ -35,7 +35,7 @@ const AnnouncementBanner = memo(() => {
       .order('created_at', { ascending: false })
       .limit(20)
       .then(({ data }) => {
-        if (data) setAnnouncements(data as Announcement[]);
+        if (data) setAnnouncements(data as unknown as Announcement[]);
       });
   }, []);
 
