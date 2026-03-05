@@ -83,9 +83,8 @@ const Projects = memo(() => {
   const fetchProjects = useCallback(async () => {
     try {
       const { data, error } = await supabase
-        .from('projects')
-        .select('*')
-        .eq('status', 'published')
+        .from('public_projects' as any)
+        .select('id, title, description, image_url, project_url, technologies, category, featured')
         .order('featured', { ascending: false })
         .order('created_at', { ascending: false })
         .limit(6);

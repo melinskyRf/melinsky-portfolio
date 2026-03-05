@@ -30,9 +30,8 @@ const AnnouncementBanner = memo(() => {
     }
 
     supabase
-      .from('announcements')
+      .from('public_announcements' as any)
       .select('id, title, message, type, created_at')
-      .eq('active', true)
       .order('created_at', { ascending: false })
       .limit(20)
       .then(({ data }) => {
