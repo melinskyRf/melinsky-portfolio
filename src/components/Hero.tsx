@@ -35,8 +35,9 @@ const Hero = memo(() => {
         .select('avatar_url')
         .limit(1)
         .maybeSingle();
-      if (data?.avatar_url) {
-        setAvatarUrl(data.avatar_url);
+      const row = data as any;
+      if (row?.avatar_url) {
+        setAvatarUrl(row.avatar_url);
       }
     };
     fetchAvatar();
