@@ -75,7 +75,7 @@ const Hero = memo(() => {
               <img 
                 alt="Rafael Melinsky" 
                 className="w-full h-full object-cover" 
-                src="/lovable-uploads/c4104cf3-b4fb-44e5-8c61-018d2c94ff14.png"
+                src={avatarUrl}
                 loading="eager"
                 fetchPriority="high"
                 width={128}
