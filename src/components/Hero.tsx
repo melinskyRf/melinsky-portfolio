@@ -31,12 +31,13 @@ const Hero = memo(() => {
   useEffect(() => {
     const fetchAvatar = async () => {
       const { data } = await supabase
-        .from('profiles')
+        .from('public_profiles' as any)
         .select('avatar_url')
         .limit(1)
         .maybeSingle();
-      if (data?.avatar_url) {
-        setAvatarUrl(data.avatar_url);
+      const row = data as any;
+      if (row?.avatar_url) {
+        setAvatarUrl(row.avatar_url);
       }
     };
     fetchAvatar();
