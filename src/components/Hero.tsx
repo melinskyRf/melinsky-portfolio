@@ -1,7 +1,8 @@
-import { memo, useCallback, Suspense } from 'react';
+import { memo, useCallback, Suspense, useState, useEffect } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { supabase } from '@/integrations/supabase/client';
 
 // Spline viewer only for desktop - too heavy for mobile
 const SplineViewer = memo(() => (
