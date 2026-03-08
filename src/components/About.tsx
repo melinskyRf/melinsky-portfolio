@@ -14,36 +14,33 @@ const skills = [
 
 const About = memo(() => {
   return (
-    <section id="about" className="py-20 bg-background">
-      <div className="container mx-auto px-4">
+    <section id="about" className="py-12 sm:py-20 bg-background">
+      <div className="container mx-auto px-5 sm:px-4">
         <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16 fade-in">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+          <div className="text-center mb-10 sm:mb-16 fade-in">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
               Sobre <span className="text-primary">Mim</span>
             </h2>
-            <div className="w-20 h-1 bg-primary mx-auto rounded-full" />
+            <div className="w-16 sm:w-20 h-1 bg-primary mx-auto rounded-full" />
           </div>
 
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            {/* About Text */}
+          <div className="grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
             <div className="fade-in">
-              <h3 className="text-2xl font-semibold mb-6 text-primary">
+              <h3 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 text-primary">
                 Desenvolvedor Apaixonado por Tecnologia
               </h3>
               
-              <div className="space-y-4 text-muted-foreground leading-relaxed">
+              <div className="space-y-3 sm:space-y-4 text-muted-foreground leading-relaxed text-sm sm:text-base">
                 <p>
                   Olá! Sou um desenvolvedor full stack com mais de 3 anos de experiência 
                   criando aplicações web e mobile modernas. Tenho paixão por transformar 
                   ideias complexas em soluções simples e elegantes.
                 </p>
-                
                 <p>
                   Especializo-me em React, Node.js e TypeScript, sempre buscando as 
                   melhores práticas e tecnologias mais recentes para entregar produtos 
                   de alta qualidade.
                 </p>
-
                 <p>
                   Quando não estou codificando, gosto de estudar novas tecnologias, 
                   contribuir com projetos open source e compartilhar conhecimento 
@@ -52,20 +49,19 @@ const About = memo(() => {
               </div>
             </div>
 
-            {/* Skills Grid */}
             <div className="fade-in">
-              <h3 className="text-2xl font-semibold mb-6">Principais Habilidades</h3>
+              <h3 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6">Principais Habilidades</h3>
               
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {skills.map((skill) => {
                   const IconComponent = skill.icon;
                   return (
                     <div 
                       key={skill.name}
-                      className="skill-pill p-4 rounded-lg flex items-center space-x-3 hover:scale-105 transition-all duration-300"
+                      className="skill-pill p-3 sm:p-4 rounded-lg flex items-center space-x-2 sm:space-x-3 hover:scale-105 transition-all duration-300"
                     >
-                      <IconComponent className="h-5 w-5 text-primary" />
-                      <span className="font-medium">{skill.name}</span>
+                      <IconComponent className="h-4 w-4 sm:h-5 sm:w-5 text-primary flex-shrink-0" />
+                      <span className="font-medium text-sm sm:text-base">{skill.name}</span>
                     </div>
                   );
                 })}

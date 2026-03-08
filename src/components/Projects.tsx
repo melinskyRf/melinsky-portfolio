@@ -24,14 +24,14 @@ const ProjectCard = memo(({ project }: { project: Project }) => (
       <img 
         src={project.image_url || project1} 
         alt={project.title}
-        className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500"
+        className="w-full h-40 sm:h-48 object-cover group-hover:scale-110 transition-transform duration-500"
         loading="lazy"
         width={400}
         height={192}
       />
       {project.featured && (
         <div className="absolute top-2 right-2">
-          <Badge className="bg-primary/90 text-primary-foreground">
+          <Badge className="bg-primary/90 text-primary-foreground text-xs">
             Destaque
           </Badge>
         </div>
@@ -48,22 +48,22 @@ const ProjectCard = memo(({ project }: { project: Project }) => (
       )}
     </div>
 
-    <CardHeader>
-      <CardTitle className="text-xl group-hover:text-primary transition-colors">
+    <CardHeader className="p-4 sm:p-6">
+      <CardTitle className="text-lg sm:text-xl group-hover:text-primary transition-colors">
         {project.title}
       </CardTitle>
-      <CardDescription className="text-muted-foreground line-clamp-2">
+      <CardDescription className="text-muted-foreground line-clamp-2 text-sm">
         {project.description}
       </CardDescription>
     </CardHeader>
 
-    <CardContent>
+    <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6 pt-0">
       {project.technologies && project.technologies.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {project.technologies.map((tech) => (
             <span 
               key={tech}
-              className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full"
+              className="px-2 sm:px-3 py-1 bg-primary/10 text-primary text-xs sm:text-sm rounded-full"
             >
               {tech}
             </span>
@@ -87,7 +87,7 @@ const Projects = memo(() => {
         .select('id, title, description, image_url, project_url, technologies, category, featured')
         .order('featured', { ascending: false })
         .order('created_at', { ascending: false })
-        .limit(6);
+        .limit(9);
 
       if (error) throw error;
       setProjects((data as unknown as Project[]) || []);
@@ -104,8 +104,8 @@ const Projects = memo(() => {
 
   if (loading) {
     return (
-      <section id="projects" className="py-20 bg-secondary/20">
-        <div className="container mx-auto px-4">
+      <section id="projects" className="py-12 sm:py-20 bg-secondary/20">
+        <div className="container mx-auto px-5 sm:px-4">
           <div className="flex items-center justify-center h-64">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
@@ -116,15 +116,15 @@ const Projects = memo(() => {
 
   if (projects.length === 0) {
     return (
-      <section id="projects" className="py-20 bg-secondary/20">
-        <div className="container mx-auto px-4">
+      <section id="projects" className="py-12 sm:py-20 bg-secondary/20">
+        <div className="container mx-auto px-5 sm:px-4">
           <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold mb-6">
+            <div className="text-center mb-10 sm:mb-16">
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
                 Meus <span className="text-primary">Projetos</span>
               </h2>
-              <div className="w-20 h-1 bg-primary mx-auto rounded-full mb-4" />
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              <div className="w-16 sm:w-20 h-1 bg-primary mx-auto rounded-full mb-4" />
+              <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
                 Novos projetos serão adicionados em breve
               </p>
             </div>
@@ -135,27 +135,27 @@ const Projects = memo(() => {
   }
 
   return (
-    <section id="projects" className="py-20 bg-secondary/20">
-      <div className="container mx-auto px-4">
+    <section id="projects" className="py-12 sm:py-20 bg-secondary/20">
+      <div className="container mx-auto px-5 sm:px-4">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
+          <div className="text-center mb-10 sm:mb-16">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
               <span className="block">Meus</span>
               <span className="text-primary">Projetos</span>
             </h2>
-            <div className="w-20 h-1 bg-primary mx-auto rounded-full mb-4" />
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            <div className="w-16 sm:w-20 h-1 bg-primary mx-auto rounded-full mb-4" />
+            <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
               Alguns dos projetos que desenvolvi recentemente
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
             {projects.map((project) => (
               <ProjectCard key={project.id} project={project} />
             ))}
           </div>
 
-          <div className="text-center mt-12">
+          <div className="text-center mt-8 sm:mt-12">
             <Button variant="outline" size="lg" className="hover:bg-primary hover:text-primary-foreground" asChild>
               <Link to="/projects">
                 Ver Todos os Projetos

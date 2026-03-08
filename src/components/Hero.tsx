@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { supabase } from '@/integrations/supabase/client';
 
-// Spline viewer only for desktop - too heavy for mobile
 const SplineViewer = memo(() => (
   <div className="absolute inset-0 w-full h-full">
     <spline-viewer 
@@ -13,19 +12,16 @@ const SplineViewer = memo(() => (
     />
   </div>
 ));
-
 SplineViewer.displayName = 'SplineViewer';
 
-// Lightweight gradient background for mobile
 const MobileBackground = memo(() => (
   <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background">
     <div className="absolute inset-0 opacity-30">
-      <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-primary/10 rounded-full blur-2xl" />
+      <div className="absolute top-1/4 left-1/4 w-40 h-40 sm:w-64 sm:h-64 bg-primary/20 rounded-full blur-3xl" />
+      <div className="absolute bottom-1/4 right-1/4 w-32 h-32 sm:w-48 sm:h-48 bg-primary/10 rounded-full blur-2xl" />
     </div>
   </div>
 ));
-
 MobileBackground.displayName = 'MobileBackground';
 
 const Hero = memo(() => {
@@ -54,8 +50,7 @@ const Hero = memo(() => {
   }, []);
 
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Spline 3D Background only on desktop - Mobile gets lightweight gradient */}
+    <section id="home" className="min-h-[100svh] flex items-center justify-center relative overflow-hidden">
       {isMobile ? (
         <MobileBackground />
       ) : (
@@ -64,14 +59,13 @@ const Hero = memo(() => {
         </Suspense>
       )}
       
-      {/* Dark overlay for better text readability */}
       <div className="absolute inset-0 bg-background/20 backdrop-blur-[1px]" />
       
-      <div className="container mx-auto px-4 text-center relative z-10">
+      <div className="container mx-auto px-5 sm:px-4 text-center relative z-10">
         <div className="max-w-4xl mx-auto fade-in">
           {/* Profile Image */}
-          <div className="mb-8">
-            <div className="w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-primary/20 glow-subtle">
+          <div className="mb-6 sm:mb-8">
+            <div className="w-24 h-24 sm:w-32 sm:h-32 mx-auto rounded-full overflow-hidden border-4 border-primary/20 glow-subtle">
               <img 
                 alt="Rafael Melinsky" 
                 className="w-full h-full object-cover" 
@@ -84,34 +78,32 @@ const Hero = memo(() => {
             </div>
           </div>
 
-          {/* Main Content */}
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent leading-tight">
             Rafael Melinsky
           </h1>
           
-          <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+          <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground mb-4 sm:mb-8 max-w-2xl mx-auto">
             Desenvolvedor Full Stack
           </p>
           
-          <p className="text-lg text-muted-foreground mb-12 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-muted-foreground mb-8 sm:mb-12 max-w-3xl mx-auto leading-relaxed px-2">
             Transformo ideias em experiências digitais incríveis. Especializado em React, Node.js e design moderno.
           </p>
 
-          {/* CTA Button */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center px-4 sm:px-0">
             <Button 
               size="lg" 
-              className="px-8 py-6 text-lg glow-primary hover:scale-105 transition-all duration-300" 
+              className="w-full sm:w-auto px-8 py-5 sm:py-6 text-base sm:text-lg glow-primary hover:scale-105 transition-all duration-300" 
               onClick={() => scrollToSection('#projects')}
             >
               Ver Portfólio
-              <ArrowDown className="ml-2 h-5 w-5" />
+              <ArrowDown className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
             
             <Button 
               variant="outline" 
               size="lg" 
-              className="px-8 py-6 text-lg border-primary/20 hover:border-primary hover:bg-primary/10 transition-all duration-300" 
+              className="w-full sm:w-auto px-8 py-5 sm:py-6 text-base sm:text-lg border-primary/20 hover:border-primary hover:bg-primary/10 transition-all duration-300" 
               onClick={() => scrollToSection('#contact')}
             >
               Entre em Contato
