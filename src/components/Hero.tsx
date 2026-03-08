@@ -30,6 +30,21 @@ MobileBackground.displayName = 'MobileBackground';
 
 const Hero = memo(() => {
   const isMobile = useIsMobile();
+  const [avatarUrl, setAvatarUrl] = useState('/lovable-uploads/c4104cf3-b4fb-44e5-8c61-018d2c94ff14.png');
+
+  useEffect(() => {
+    const fetchAvatar = async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('avatar_url')
+        .limit(1)
+        .maybeSingle();
+      if (data?.avatar_url) {
+        setAvatarUrl(data.avatar_url);
+      }
+    };
+    fetchAvatar();
+  }, []);
   
   const scrollToSection = useCallback((selector: string) => {
     const element = document.querySelector(selector);
