@@ -31,7 +31,7 @@ const Hero = memo(() => {
   useEffect(() => {
     const fetchAvatar = async () => {
       const { data } = await supabase
-        .from('profiles')
+        .from('public_profiles' as any)
         .select('avatar_url')
         .limit(1)
         .maybeSingle();
