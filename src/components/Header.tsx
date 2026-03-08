@@ -17,7 +17,6 @@ const Header = memo(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -36,51 +35,34 @@ const Header = memo(() => {
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      scrolled ? 'nav-blur' : 'bg-transparent'
+      scrolled || isMenuOpen ? 'nav-blur' : 'bg-transparent'
     }`}>
-      <div className="container mx-auto px-4 py-4">
+      <div className="container mx-auto px-5 sm:px-4 py-3 sm:py-4">
         <div className="flex items-center justify-between">
-          <div className="text-xl font-bold">
+          <div className="text-lg sm:text-xl font-bold">
             <span className="text-primary">{'<'}</span>
             Dev
             <span className="text-primary">{'/>'}</span>
           </div>
 
-          {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => (
-              <button
-                key={item.href}
-                onClick={() => scrollToSection(item.href)}
-                className="text-muted-foreground hover:text-foreground transition-colors"
-              >
+              <button key={item.href} onClick={() => scrollToSection(item.href)} className="text-muted-foreground hover:text-foreground transition-colors">
                 {item.label}
               </button>
             ))}
           </nav>
 
-          {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={toggleMenu}
-            aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-          >
+          <Button variant="ghost" size="icon" className="md:hidden" onClick={toggleMenu} aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}>
             {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </Button>
         </div>
 
-        {/* Mobile Navigation */}
         {isMenuOpen && (
-          <nav className="md:hidden mt-4 pb-4 border-t border-border">
-            <div className="flex flex-col space-y-4 pt-4">
+          <nav className="md:hidden mt-3 pb-3 border-t border-border animate-in slide-in-from-top-2 duration-200">
+            <div className="flex flex-col space-y-1 pt-3">
               {navItems.map((item) => (
-                <button
-                  key={item.href}
-                  onClick={() => scrollToSection(item.href)}
-                  className="text-left text-muted-foreground hover:text-foreground transition-colors"
-                >
+                <button key={item.href} onClick={() => scrollToSection(item.href)} className="text-left py-2.5 px-3 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-colors">
                   {item.label}
                 </button>
               ))}
