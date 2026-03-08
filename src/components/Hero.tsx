@@ -1,7 +1,8 @@
-import { memo, useCallback, Suspense } from 'react';
+import { memo, useCallback, Suspense, useState, useEffect } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { supabase } from '@/integrations/supabase/client';
 
 // Spline viewer only for desktop - too heavy for mobile
 const SplineViewer = memo(() => (
@@ -29,6 +30,21 @@ MobileBackground.displayName = 'MobileBackground';
 
 const Hero = memo(() => {
   const isMobile = useIsMobile();
+  const [avatarUrl, setAvatarUrl] = useState('/lovable-uploads/c4104cf3-b4fb-44e5-8c61-018d2c94ff14.png');
+
+  useEffect(() => {
+    const fetchAvatar = async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('avatar_url')
+        .limit(1)
+        .maybeSingle();
+      if (data?.avatar_url) {
+        setAvatarUrl(data.avatar_url);
+      }
+    };
+    fetchAvatar();
+  }, []);
   
   const scrollToSection = useCallback((selector: string) => {
     const element = document.querySelector(selector);
@@ -59,7 +75,7 @@ const Hero = memo(() => {
               <img 
                 alt="Rafael Melinsky" 
                 className="w-full h-full object-cover" 
-                src="/lovable-uploads/c4104cf3-b4fb-44e5-8c61-018d2c94ff14.png"
+                src={avatarUrl}
                 loading="eager"
                 fetchPriority="high"
                 width={128}

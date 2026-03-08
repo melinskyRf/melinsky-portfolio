@@ -100,17 +100,40 @@ const Profile = () => {
     });
   };
 
-  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setProfileData({
-          ...profileData,
-          avatar_url: e.target?.result as string
-        });
-      };
-      reader.readAsDataURL(file);
+    if (!file || !user) return;
+
+    try {
+      setIsLoading(true);
+      const fileExt = file.name.split('.').pop();
+      const filePath = `${user.id}/avatar.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      const urlWithCacheBust = `${publicUrl}?t=${Date.now()}`;
+      setProfileData(prev => ({ ...prev, avatar_url: urlWithCacheBust }));
+
+      toast({
+        title: "Foto atualizada!",
+        description: "Sua foto de perfil foi enviada com sucesso.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Erro ao enviar foto",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
