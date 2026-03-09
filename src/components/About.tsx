@@ -32,7 +32,12 @@ const About = memo(() => {
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
-            <div className="fade-in">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+            >
               <h3 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6 text-primary">
                 Desenvolvedor Apaixonado por Tecnologia
               </h3>
