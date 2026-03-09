@@ -143,6 +143,7 @@ export type Database = {
           id: string
           image_url: string | null
           project_url: string | null
+          recent_until: string | null
           status: string | null
           technologies: string[] | null
           title: string
@@ -157,6 +158,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           project_url?: string | null
+          recent_until?: string | null
           status?: string | null
           technologies?: string[] | null
           title: string
@@ -171,6 +173,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           project_url?: string | null
+          recent_until?: string | null
           status?: string | null
           technologies?: string[] | null
           title?: string
@@ -286,6 +289,7 @@ export type Database = {
           id: string | null
           image_url: string | null
           project_url: string | null
+          recent_until: string | null
           status: string | null
           technologies: string[] | null
           title: string | null
@@ -299,6 +303,7 @@ export type Database = {
           id?: string | null
           image_url?: string | null
           project_url?: string | null
+          recent_until?: string | null
           status?: string | null
           technologies?: string[] | null
           title?: string | null
@@ -312,6 +317,7 @@ export type Database = {
           id?: string | null
           image_url?: string | null
           project_url?: string | null
+          recent_until?: string | null
           status?: string | null
           technologies?: string[] | null
           title?: string | null
