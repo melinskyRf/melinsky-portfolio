@@ -29,6 +29,7 @@ export interface ProjectFormData {
   category: string;
   featured: boolean;
   status: 'draft' | 'published';
+  recent_duration?: string;
 }
 
 export const useProjects = () => {
