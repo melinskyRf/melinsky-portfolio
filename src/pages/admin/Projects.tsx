@@ -76,6 +76,19 @@ const Projects = () => {
 
   const handleEdit = (project: any) => {
     setEditingProject(project.id);
+    // Calculate remaining days if recent_until is set and in the future
+    let recentDuration = '';
+    if (project.recent_until) {
+      const remaining = new Date(project.recent_until).getTime() - Date.now();
+      if (remaining > 0) {
+        const days = Math.ceil(remaining / 86400000);
+        if (days <= 1) recentDuration = '1';
+        else if (days <= 3) recentDuration = '3';
+        else if (days <= 7) recentDuration = '7';
+        else if (days <= 14) recentDuration = '14';
+        else recentDuration = '30';
+      }
+    }
     setFormData({
       title: project.title,
       description: project.description || '',
@@ -84,7 +97,8 @@ const Projects = () => {
       technologies: project.technologies?.join(', ') || '',
       category: project.category || '',
       featured: project.featured || false,
-      status: project.status || 'draft'
+      status: project.status || 'draft',
+      recent_duration: recentDuration
     });
     setImagePreview(project.image_url || '');
     setIsDialogOpen(true);
