@@ -59,7 +59,7 @@ const About = memo(() => {
                   com a comunidade.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             <div className="fade-in">
               <h3 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6">Principais Habilidades</h3>
