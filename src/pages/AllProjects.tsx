@@ -157,6 +157,7 @@ const AllProjects = () => {
                       )}
                     </CardContent>
                   </Card>
+                  </motion.div>
                 ))}
               </div>
             )}
