@@ -25,7 +25,8 @@ const Projects = () => {
     technologies: '',
     category: '',
     featured: false,
-    status: 'published'
+    status: 'published',
+    recent_duration: ''
   });
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
