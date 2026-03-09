@@ -86,7 +86,13 @@ const Contact = memo(() => {
           </motion.div>
 
           <div className="grid lg:grid-cols-2 gap-8 sm:gap-12">
-            <Card className="portfolio-card fade-in">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+            >
+            <Card className="portfolio-card">
               <CardHeader className="p-4 sm:p-6">
                 <CardTitle className="text-xl sm:text-2xl flex items-center">
                   <Send className="mr-2 sm:mr-3 h-5 w-5 sm:h-6 sm:w-6 text-primary" />
