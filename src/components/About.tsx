@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { motion } from 'framer-motion';
 import { Code, Palette, Zap, Globe, Database, Smartphone } from 'lucide-react';
 
 const skills = [
