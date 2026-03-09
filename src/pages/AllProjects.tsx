@@ -16,6 +16,7 @@ interface Project {
   technologies: string[] | null;
   category: string | null;
   featured: boolean | null;
+  recent_until: string | null;
 }
 
 const AllProjects = () => {
