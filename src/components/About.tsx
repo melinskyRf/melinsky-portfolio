@@ -83,7 +83,7 @@ const About = memo(() => {
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

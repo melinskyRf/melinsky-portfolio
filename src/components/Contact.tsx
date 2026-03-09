@@ -156,7 +156,7 @@ const Contact = memo(() => {
                   })}
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>
