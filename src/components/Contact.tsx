@@ -114,7 +114,13 @@ const Contact = memo(() => {
             </Card>
             </motion.div>
 
-            <div className="space-y-6 sm:space-y-8 fade-in">
+            <motion.div
+              className="space-y-6 sm:space-y-8"
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
               <div>
                 <h3 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6">Informações de Contato</h3>
                 <div className="space-y-3 sm:space-y-4">
