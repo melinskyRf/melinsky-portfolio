@@ -46,7 +46,9 @@ const Hero = memo(() => {
   const scrollToSection = useCallback((selector: string) => {
     const element = document.querySelector(selector);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      const offset = 80;
+      const top = element.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
     }
   }, []);
 
