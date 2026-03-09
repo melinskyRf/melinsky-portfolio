@@ -30,6 +30,13 @@ const ProjectCard = memo(({ project }: { project: Project }) => (
         width={400}
         height={192}
       />
+      {project.recent_until && new Date(project.recent_until) > new Date() && (
+        <div className="absolute top-2 left-2">
+          <Badge className="bg-emerald-500/90 text-white text-xs">
+            Recente
+          </Badge>
+        </div>
+      )}
       {project.featured && (
         <div className="absolute top-2 right-2">
           <Badge className="bg-primary/90 text-primary-foreground text-xs">
