@@ -92,7 +92,7 @@ const Projects = memo(() => {
     try {
       const { data, error } = await supabase
         .from('public_projects' as any)
-        .select('id, title, description, image_url, project_url, technologies, category, featured')
+        .select('id, title, description, image_url, project_url, technologies, category, featured, recent_until')
         .order('featured', { ascending: false })
         .order('created_at', { ascending: false })
         .limit(9);

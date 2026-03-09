@@ -368,6 +368,12 @@ const Projects = () => {
                     Destaque
                   </Badge>
                 )}
+                {(project as any).recent_until && new Date((project as any).recent_until) > new Date() && (
+                  <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
+                    <Clock className="h-3 w-3 mr-1" />
+                    Recente
+                  </Badge>
+                )}
               </div>
             </div>
 
