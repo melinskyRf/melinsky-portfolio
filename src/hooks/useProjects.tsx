@@ -14,6 +14,7 @@ export interface Project {
   category: string | null;
   featured: boolean | null;
   status: string | null;
+  recent_until: string | null;
   created_at: string;
   updated_at: string;
 }

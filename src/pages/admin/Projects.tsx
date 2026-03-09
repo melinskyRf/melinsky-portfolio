@@ -260,8 +260,8 @@ const Projects = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-                <div className="flex items-center space-x-4">
+              <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
+                <div className="flex items-center space-x-4 flex-wrap gap-y-2">
                   <div className="flex items-center space-x-2">
                     <Switch
                       checked={formData.featured}
@@ -286,6 +286,29 @@ const Projects = () => {
                         </span>
                       )}
                     </label>
+                  </div>
+                </div>
+
+                <div className="border-t pt-3">
+                  <label className="text-sm font-medium flex items-center gap-1 mb-2">
+                    <Clock className="h-4 w-4" /> Tag "Recente"
+                  </label>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <select
+                      className="text-sm border rounded-md px-3 py-1.5 bg-background"
+                      value={formData.recent_duration || ''}
+                      onChange={(e) => setFormData({ ...formData, recent_duration: e.target.value })}
+                    >
+                      <option value="">Sem tag</option>
+                      <option value="1">1 dia</option>
+                      <option value="3">3 dias</option>
+                      <option value="7">7 dias</option>
+                      <option value="14">14 dias</option>
+                      <option value="30">30 dias</option>
+                    </select>
+                    <span className="text-xs text-muted-foreground">
+                      A tag desaparece automaticamente após o tempo selecionado
+                    </span>
                   </div>
                 </div>
               </div>
