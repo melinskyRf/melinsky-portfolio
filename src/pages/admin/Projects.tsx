@@ -66,7 +66,8 @@ const Projects = () => {
       technologies: '',
       category: '',
       featured: false,
-      status: 'published'
+      status: 'published',
+      recent_duration: ''
     });
     setEditingProject(null);
     setImagePreview('');
