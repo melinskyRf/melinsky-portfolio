@@ -97,6 +97,13 @@ const AllProjects = () => {
                         alt={project.title}
                         className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500"
                       />
+                      {project.recent_until && new Date(project.recent_until) > new Date() && (
+                        <div className="absolute top-2 left-2">
+                          <Badge className="bg-emerald-500/90 text-white">
+                            Recente
+                          </Badge>
+                        </div>
+                      )}
                       {project.featured && (
                         <div className="absolute top-2 right-2">
                           <Badge className="bg-primary/90 text-primary-foreground">
