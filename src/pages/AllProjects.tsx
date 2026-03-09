@@ -88,10 +88,14 @@ const AllProjects = () => {
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                 {projects.map((project, index) => (
-                  <Card 
+                  <motion.div
                     key={project.id}
-                    className="portfolio-card group"
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-50px" }}
+                    transition={{ duration: 0.5, delay: (index % 4) * 0.1, ease: "easeOut" }}
                   >
+                  <Card className="portfolio-card group h-full">
                     <div className="relative overflow-hidden rounded-t-lg">
                       <img 
                         src={project.image_url || project1} 
