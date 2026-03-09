@@ -14,6 +14,7 @@ export interface Project {
   category: string | null;
   featured: boolean | null;
   status: string | null;
+  recent_until: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -28,6 +29,7 @@ export interface ProjectFormData {
   category: string;
   featured: boolean;
   status: 'draft' | 'published';
+  recent_duration?: string;
 }
 
 export const useProjects = () => {
@@ -74,6 +76,10 @@ export const useProjects = () => {
         .map(t => t.trim())
         .filter(t => t.length > 0);
 
+      const recent_until = formData.recent_duration
+        ? new Date(Date.now() + parseInt(formData.recent_duration) * 86400000).toISOString()
+        : null;
+
       const { data, error } = await supabase
         .from('projects')
         .insert({
@@ -85,8 +91,9 @@ export const useProjects = () => {
           technologies,
           category: formData.category || null,
           featured: formData.featured,
-          status: formData.status
-        })
+          status: formData.status,
+          recent_until
+        } as any)
         .select()
         .maybeSingle();
 
@@ -121,7 +128,14 @@ export const useProjects = () => {
           .filter(t => t.length > 0);
       }
 
+      if (formData.recent_duration !== undefined) {
+        updateData.recent_until = formData.recent_duration
+          ? new Date(Date.now() + parseInt(formData.recent_duration) * 86400000).toISOString()
+          : null;
+      }
+
       delete updateData.github_url;
+      delete updateData.recent_duration;
 
       const { data, error } = await supabase
         .from('projects')

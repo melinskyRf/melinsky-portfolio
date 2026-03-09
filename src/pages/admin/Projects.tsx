@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Edit, Trash2, ExternalLink, Upload, Eye, EyeOff } from 'lucide-react';
+import { Plus, Edit, Trash2, ExternalLink, Upload, Eye, EyeOff, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,7 +25,8 @@ const Projects = () => {
     technologies: '',
     category: '',
     featured: false,
-    status: 'published'
+    status: 'published',
+    recent_duration: ''
   });
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,7 +66,8 @@ const Projects = () => {
       technologies: '',
       category: '',
       featured: false,
-      status: 'published'
+      status: 'published',
+      recent_duration: ''
     });
     setEditingProject(null);
     setImagePreview('');
@@ -74,6 +76,19 @@ const Projects = () => {
 
   const handleEdit = (project: any) => {
     setEditingProject(project.id);
+    // Calculate remaining days if recent_until is set and in the future
+    let recentDuration = '';
+    if (project.recent_until) {
+      const remaining = new Date(project.recent_until).getTime() - Date.now();
+      if (remaining > 0) {
+        const days = Math.ceil(remaining / 86400000);
+        if (days <= 1) recentDuration = '1';
+        else if (days <= 3) recentDuration = '3';
+        else if (days <= 7) recentDuration = '7';
+        else if (days <= 14) recentDuration = '14';
+        else recentDuration = '30';
+      }
+    }
     setFormData({
       title: project.title,
       description: project.description || '',
@@ -82,7 +97,8 @@ const Projects = () => {
       technologies: project.technologies?.join(', ') || '',
       category: project.category || '',
       featured: project.featured || false,
-      status: project.status || 'draft'
+      status: project.status || 'draft',
+      recent_duration: recentDuration
     });
     setImagePreview(project.image_url || '');
     setIsDialogOpen(true);
@@ -260,8 +276,8 @@ const Projects = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-                <div className="flex items-center space-x-4">
+              <div className="space-y-3 p-4 bg-muted/50 rounded-lg">
+                <div className="flex items-center space-x-4 flex-wrap gap-y-2">
                   <div className="flex items-center space-x-2">
                     <Switch
                       checked={formData.featured}
@@ -286,6 +302,29 @@ const Projects = () => {
                         </span>
                       )}
                     </label>
+                  </div>
+                </div>
+
+                <div className="border-t pt-3">
+                  <label className="text-sm font-medium flex items-center gap-1 mb-2">
+                    <Clock className="h-4 w-4" /> Tag "Recente"
+                  </label>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <select
+                      className="text-sm border rounded-md px-3 py-1.5 bg-background"
+                      value={formData.recent_duration || ''}
+                      onChange={(e) => setFormData({ ...formData, recent_duration: e.target.value })}
+                    >
+                      <option value="">Sem tag</option>
+                      <option value="1">1 dia</option>
+                      <option value="3">3 dias</option>
+                      <option value="7">7 dias</option>
+                      <option value="14">14 dias</option>
+                      <option value="30">30 dias</option>
+                    </select>
+                    <span className="text-xs text-muted-foreground">
+                      A tag desaparece automaticamente após o tempo selecionado
+                    </span>
                   </div>
                 </div>
               </div>
@@ -327,6 +366,12 @@ const Projects = () => {
                 {project.featured && (
                   <Badge className="bg-primary/10 text-primary border-primary/20">
                     Destaque
+                  </Badge>
+                )}
+                {(project as any).recent_until && new Date((project as any).recent_until) > new Date() && (
+                  <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
+                    <Clock className="h-3 w-3 mr-1" />
+                    Recente
                   </Badge>
                 )}
               </div>

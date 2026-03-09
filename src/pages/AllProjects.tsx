@@ -16,6 +16,7 @@ interface Project {
   technologies: string[] | null;
   category: string | null;
   featured: boolean | null;
+  recent_until: string | null;
 }
 
 const AllProjects = () => {
@@ -27,7 +28,7 @@ const AllProjects = () => {
       try {
         const { data, error } = await supabase
           .from('public_projects' as any)
-          .select('id, title, description, image_url, project_url, technologies, category, featured')
+          .select('id, title, description, image_url, project_url, technologies, category, featured, recent_until')
           .order('featured', { ascending: false })
           .order('created_at', { ascending: false });
 
@@ -96,6 +97,13 @@ const AllProjects = () => {
                         alt={project.title}
                         className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-500"
                       />
+                      {project.recent_until && new Date(project.recent_until) > new Date() && (
+                        <div className="absolute top-2 left-2">
+                          <Badge className="bg-emerald-500/90 text-white">
+                            Recente
+                          </Badge>
+                        </div>
+                      )}
                       {project.featured && (
                         <div className="absolute top-2 right-2">
                           <Badge className="bg-primary/90 text-primary-foreground">

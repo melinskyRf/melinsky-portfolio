@@ -16,6 +16,7 @@ interface Project {
   technologies: string[] | null;
   category: string | null;
   featured: boolean | null;
+  recent_until: string | null;
 }
 
 const ProjectCard = memo(({ project }: { project: Project }) => (
@@ -29,6 +30,13 @@ const ProjectCard = memo(({ project }: { project: Project }) => (
         width={400}
         height={192}
       />
+      {project.recent_until && new Date(project.recent_until) > new Date() && (
+        <div className="absolute top-2 left-2">
+          <Badge className="bg-emerald-500/90 text-white text-xs">
+            Recente
+          </Badge>
+        </div>
+      )}
       {project.featured && (
         <div className="absolute top-2 right-2">
           <Badge className="bg-primary/90 text-primary-foreground text-xs">
@@ -84,7 +92,7 @@ const Projects = memo(() => {
     try {
       const { data, error } = await supabase
         .from('public_projects' as any)
-        .select('id, title, description, image_url, project_url, technologies, category, featured')
+        .select('id, title, description, image_url, project_url, technologies, category, featured, recent_until')
         .order('featured', { ascending: false })
         .order('created_at', { ascending: false })
         .limit(9);
