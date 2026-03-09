@@ -112,6 +112,7 @@ const Contact = memo(() => {
                 </form>
               </CardContent>
             </Card>
+            </motion.div>
 
             <div className="space-y-6 sm:space-y-8 fade-in">
               <div>
