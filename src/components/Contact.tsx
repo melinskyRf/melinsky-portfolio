@@ -1,4 +1,5 @@
 import { useState, useCallback, memo } from "react";
+import { motion } from "framer-motion";
 import { Mail, MapPin, Phone, Send, Github, Linkedin, Instagram, Settings, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
