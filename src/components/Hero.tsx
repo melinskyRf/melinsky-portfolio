@@ -97,7 +97,7 @@ const Hero = memo(() => {
             <Button 
               size="lg" 
               className="w-full sm:w-auto px-8 py-5 sm:py-6 text-base sm:text-lg glow-primary hover:scale-105 transition-all duration-300" 
-              onClick={() => scrollToSection('#projects')}
+              onClick={() => scrollToSection('#about')}
             >
               Ver Portfólio
               <ArrowDown className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
