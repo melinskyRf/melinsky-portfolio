@@ -76,6 +76,10 @@ export const useProjects = () => {
         .map(t => t.trim())
         .filter(t => t.length > 0);
 
+      const recent_until = formData.recent_duration
+        ? new Date(Date.now() + parseInt(formData.recent_duration) * 86400000).toISOString()
+        : null;
+
       const { data, error } = await supabase
         .from('projects')
         .insert({
@@ -87,8 +91,9 @@ export const useProjects = () => {
           technologies,
           category: formData.category || null,
           featured: formData.featured,
-          status: formData.status
-        })
+          status: formData.status,
+          recent_until
+        } as any)
         .select()
         .maybeSingle();
 
