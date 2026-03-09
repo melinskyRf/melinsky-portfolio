@@ -1,4 +1,5 @@
 import { useState, useCallback, memo } from "react";
+import { motion } from "framer-motion";
 import { Mail, MapPin, Phone, Send, Github, Linkedin, Instagram, Settings, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,7 +69,13 @@ const Contact = memo(() => {
     <section id="contact" className="py-12 sm:py-20 bg-background">
       <div className="container mx-auto px-5 sm:px-4">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10 sm:mb-16 fade-in">
+          <motion.div
+            className="text-center mb-10 sm:mb-16"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.5 }}
+          >
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
               Entre em <span className="text-primary">Contato</span>
             </h2>
@@ -76,10 +83,16 @@ const Contact = memo(() => {
             <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto">
               Vamos conversar sobre seu próximo projeto!
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid lg:grid-cols-2 gap-8 sm:gap-12">
-            <Card className="portfolio-card fade-in">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+            >
+            <Card className="portfolio-card">
               <CardHeader className="p-4 sm:p-6">
                 <CardTitle className="text-xl sm:text-2xl flex items-center">
                   <Send className="mr-2 sm:mr-3 h-5 w-5 sm:h-6 sm:w-6 text-primary" />
@@ -99,8 +112,15 @@ const Contact = memo(() => {
                 </form>
               </CardContent>
             </Card>
+            </motion.div>
 
-            <div className="space-y-6 sm:space-y-8 fade-in">
+            <motion.div
+              className="space-y-6 sm:space-y-8"
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
               <div>
                 <h3 className="text-xl sm:text-2xl font-semibold mb-4 sm:mb-6">Informações de Contato</h3>
                 <div className="space-y-3 sm:space-y-4">
@@ -136,7 +156,7 @@ const Contact = memo(() => {
                   })}
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>
