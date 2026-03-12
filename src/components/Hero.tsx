@@ -63,6 +63,7 @@ const Hero = memo(() => {
         </Suspense>
       )}
       
+      <ParticlesBackground />
       <div className="absolute inset-0 bg-background/20 backdrop-blur-[1px]" />
       
       <div className="container mx-auto px-5 sm:px-4 text-center relative z-10">
