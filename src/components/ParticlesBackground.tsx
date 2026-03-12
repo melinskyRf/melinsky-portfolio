@@ -11,11 +11,11 @@ const ParticlesBackground = memo(() => {
     if (!ctx) return;
 
     let animationId: number;
-    let mouse = { x: -1000, y: -1000 };
+    const mouse = { x: -1000, y: -1000 };
     const particles: Particle[] = [];
-    const particleCount = 80;
-    const connectionDistance = 120;
-    const mouseRadius = 150;
+    const particleCount = 90;
+    const connectionDistance = 130;
+    const mouseRadius = 180;
 
     function resize() {
       canvas!.width = canvas!.offsetWidth;
@@ -35,14 +35,13 @@ const ParticlesBackground = memo(() => {
       constructor() {
         this.x = Math.random() * canvas!.width;
         this.y = Math.random() * canvas!.height;
-        this.vx = (Math.random() - 0.5) * 0.5;
-        this.vy = (Math.random() - 0.5) * 0.5;
+        this.vx = (Math.random() - 0.5) * 0.6;
+        this.vy = (Math.random() - 0.5) * 0.6;
         this.baseSize = Math.random() * 2 + 1;
         this.size = this.baseSize;
       }
 
       update() {
-        // Mouse interaction - repel
         const dx = this.x - mouse.x;
         const dy = this.y - mouse.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
@@ -50,21 +49,18 @@ const ParticlesBackground = memo(() => {
         if (dist < mouseRadius) {
           const force = (mouseRadius - dist) / mouseRadius;
           const angle = Math.atan2(dy, dx);
-          this.vx += Math.cos(angle) * force * 0.5;
-          this.vy += Math.sin(angle) * force * 0.5;
-          this.size = this.baseSize + force * 3;
+          this.vx += Math.cos(angle) * force * 0.8;
+          this.vy += Math.sin(angle) * force * 0.8;
+          this.size = this.baseSize + force * 4;
         } else {
           this.size += (this.baseSize - this.size) * 0.1;
         }
 
         this.x += this.vx;
         this.y += this.vy;
+        this.vx *= 0.97;
+        this.vy *= 0.97;
 
-        // Friction
-        this.vx *= 0.98;
-        this.vy *= 0.98;
-
-        // Bounds
         if (this.x < 0 || this.x > canvas!.width) this.vx *= -1;
         if (this.y < 0 || this.y > canvas!.height) this.vy *= -1;
         this.x = Math.max(0, Math.min(canvas!.width, this.x));
@@ -74,7 +70,7 @@ const ParticlesBackground = memo(() => {
       draw() {
         ctx!.beginPath();
         ctx!.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx!.fillStyle = `hsla(217, 91%, 60%, ${0.4 + this.size / 8})`;
+        ctx!.fillStyle = `hsla(217, 91%, 60%, ${0.5 + this.size / 6})`;
         ctx!.fill();
       }
     }
@@ -91,12 +87,12 @@ const ParticlesBackground = memo(() => {
           const dist = Math.sqrt(dx * dx + dy * dy);
 
           if (dist < connectionDistance) {
-            const opacity = (1 - dist / connectionDistance) * 0.15;
+            const opacity = (1 - dist / connectionDistance) * 0.2;
             ctx!.beginPath();
             ctx!.moveTo(particles[i].x, particles[i].y);
             ctx!.lineTo(particles[j].x, particles[j].y);
             ctx!.strokeStyle = `hsla(217, 91%, 60%, ${opacity})`;
-            ctx!.lineWidth = 0.5;
+            ctx!.lineWidth = 0.6;
             ctx!.stroke();
           }
         }
@@ -106,12 +102,12 @@ const ParticlesBackground = memo(() => {
         const dy = particles[i].y - mouse.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < mouseRadius) {
-          const opacity = (1 - dist / mouseRadius) * 0.3;
+          const opacity = (1 - dist / mouseRadius) * 0.4;
           ctx!.beginPath();
           ctx!.moveTo(particles[i].x, particles[i].y);
           ctx!.lineTo(mouse.x, mouse.y);
           ctx!.strokeStyle = `hsla(217, 91%, 60%, ${opacity})`;
-          ctx!.lineWidth = 0.8;
+          ctx!.lineWidth = 1;
           ctx!.stroke();
         }
       }
@@ -127,6 +123,7 @@ const ParticlesBackground = memo(() => {
       animationId = requestAnimationFrame(animate);
     }
 
+    // Use window events so overlapping elements don't block mouse tracking
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas!.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
@@ -138,23 +135,23 @@ const ParticlesBackground = memo(() => {
       mouse.y = -1000;
     };
 
-    canvas.addEventListener('mousemove', handleMouseMove);
-    canvas.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseleave', handleMouseLeave);
     animate();
 
     return () => {
       cancelAnimationFrame(animationId);
       window.removeEventListener('resize', resize);
-      canvas.removeEventListener('mousemove', handleMouseMove);
-      canvas.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 w-full h-full z-[1] pointer-events-auto"
-      style={{ opacity: 0.7 }}
+      className="absolute inset-0 w-full h-full z-[2]"
+      style={{ opacity: 0.8, pointerEvents: 'none' }}
     />
   );
 });

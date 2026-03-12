@@ -28,6 +28,7 @@ MobileBackground.displayName = 'MobileBackground';
 const Hero = memo(() => {
   const isMobile = useIsMobile();
   const [avatarUrl, setAvatarUrl] = useState('/lovable-uploads/c4104cf3-b4fb-44e5-8c61-018d2c94ff14.png');
+  const [showContent, setShowContent] = useState(false);
 
   useEffect(() => {
     const fetchAvatar = async () => {
@@ -42,6 +43,14 @@ const Hero = memo(() => {
       }
     };
     fetchAvatar();
+  }, []);
+
+  // 3 second delay before showing content
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowContent(true);
+    }, 3000);
+    return () => clearTimeout(timer);
   }, []);
   
   const scrollToSection = useCallback((selector: string) => {
@@ -64,10 +73,14 @@ const Hero = memo(() => {
       )}
       
       <ParticlesBackground />
-      <div className="absolute inset-0 bg-background/20 backdrop-blur-[1px]" />
+      <div className="absolute inset-0 bg-background/20 backdrop-blur-[1px] z-[1]" />
       
-      <div className="container mx-auto px-5 sm:px-4 text-center relative z-10">
-        <div className="max-w-4xl mx-auto fade-in">
+      <div 
+        className={`container mx-auto px-5 sm:px-4 text-center relative z-10 transition-all duration-1000 ease-out ${
+          showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'
+        }`}
+      >
+        <div className="max-w-4xl mx-auto">
           {/* Profile Image */}
           <div className="mb-6 sm:mb-8">
             <div className="w-24 h-24 sm:w-32 sm:h-32 mx-auto rounded-full overflow-hidden border-4 border-primary/20 glow-subtle">
