@@ -3,6 +3,7 @@ import { ArrowDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { supabase } from '@/integrations/supabase/client';
+import ParticlesBackground from '@/components/ParticlesBackground';
 
 const SplineViewer = memo(() => (
   <div className="absolute inset-0 w-full h-full">
