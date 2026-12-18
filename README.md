@@ -1,73 +1,32 @@
-# Welcome to your Lovable project
+# Rafael Melinsky · Portfólio PWA
 
-## Project info
+Portfólio instalável com vitrine de projetos, autenticação, anúncios e notificações.
 
-**URL**: https://lovable.dev/projects/f23e9abf-bd18-468c-9853-e42ea2108c0a
+## Como explorar
 
-## How can I edit this code?
+Explore os projetos, acesse a área de conta e confira o convite de notificações. O painel administrativo depende das permissões configuradas no Supabase.
 
-There are several ways of editing your application.
+## Desenvolvimento local
 
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/f23e9abf-bd18-468c-9853-e42ea2108c0a) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+O projeto usa React, TypeScript e Vite. Use Node.js 22.13+ e npm. Na raiz do repositório, execute
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm ci --legacy-peer-deps
+cp .env.example .env
 ```
 
-**Edit a file directly in GitHub**
+Preencha o arquivo local conforme o [modelo](.env.example). Mantenha chaves privadas no servidor. Variáveis com prefixo `VITE_` ficam visíveis no navegador.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Inicie com `npm run dev` e abra o endereço indicado pelo terminal.
 
-**Use GitHub Codespaces**
+## Onde alterar
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- [Estrutura da aplicação](src/App.tsx)
+- [`src/components/PushNotificationPrompt.tsx`](src/components/PushNotificationPrompt.tsx)
+- [Dependências e comandos](package.json)
 
-## What technologies are used for this project?
+Aplique as migrações de supabase/migrations em um ambiente de teste. As funções de push e Telegram usam segredos no servidor. Configure TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID apenas na função de avisos. Teste a instalação em HTTPS.
 
-This project is built with:
+## Validação e publicação
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/f23e9abf-bd18-468c-9853-e42ea2108c0a) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Use `npm run lint` para verificar o código. Gere a versão de produção com `npm run build`. Publique o conteúdo de `dist/`. Configure o servidor para devolver `index.html` ao abrir uma rota do aplicativo diretamente.

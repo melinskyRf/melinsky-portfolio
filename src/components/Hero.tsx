@@ -27,7 +27,7 @@ MobileBackground.displayName = 'MobileBackground';
 
 const Hero = memo(() => {
   const isMobile = useIsMobile();
-  const [avatarUrl, setAvatarUrl] = useState('/lovable-uploads/c4104cf3-b4fb-44e5-8c61-018d2c94ff14.png');
+  const [avatarUrl, setAvatarUrl] = useState('/images/c4104cf3-b4fb-44e5-8c61-018d2c94ff14.png');
   const [showContent, setShowContent] = useState(false);
 
   useEffect(() => {
